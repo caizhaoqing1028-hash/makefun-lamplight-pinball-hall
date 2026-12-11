@@ -1,4 +1,5 @@
 import * as THREE from '../vendor/three.module.min.js';
+import { createBloom } from './glowBloom.js';
 
 // The 3D stage: the WebGL renderer with filmic tone mapping and soft shadows, the player's camera
 // standing at the front of the cabinet, the hall's lights, and a small studio room baked into an
@@ -48,8 +49,23 @@ export function createStage(renderer, width, height) {
   return {
     THREE, renderer, scene, camera,
     width, height,
-    render() { renderer.render(scene, camera); },
+    render() {
+      const bloom = bloomFor(renderer, width, height);
+      if (bloom) bloom.render(scene, camera);
+      else renderer.render(scene, camera);
+    },
   };
+}
+
+// One bloom chain per renderer, shared by every table; without it the frame is drawn plainly.
+const blooms = new Map();
+function bloomFor(renderer, width, height) {
+  if (!blooms.has(renderer)) {
+    let bloom = null;
+    try { bloom = createBloom(renderer, width, height); } catch (e) { console.warn('bloom off:', e); }
+    blooms.set(renderer, bloom);
+  }
+  return blooms.get(renderer);
 }
 
 // A dim room with a few bright panels: ceiling strips over the cabinet and coloured signs in the

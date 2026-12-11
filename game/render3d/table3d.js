@@ -68,7 +68,7 @@ export function createTable3D(renderer, theme, layout, art, width, height) {
         const light = lights.get(`ramp:${r.id}`);
         const on = light && light.level > 0.5;
         r.mat.emissive.set(on && light.color ? light.color : r.base);
-        r.mat.emissiveIntensity = on ? 0.8 : 0.28;
+        r.mat.emissiveIntensity = on ? 0.4 : 0.1;
       }
       for (const fl of flashers) {
         fl.l.intensity = show > 0 ? 14 * show : 0;
