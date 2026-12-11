@@ -129,9 +129,9 @@ export function createTableInPlay({ layout, sheet, rng, tableName, ballsPerGame 
         session.emit('drain', { x: 250, ball });
       }
     }
-    const before = session.balls.length;
+    const drainedNow = session.balls.filter((b) => b.state === 'gone').length;
     session.balls = session.balls.filter((b) => b.state !== 'gone' && b.state !== 'locked');
-    if (session.balls.length < before) session.rules.drained();
+    if (drainedNow > 0) session.rules.drained(drainedNow);
     for (const b of session.banners) b.t += h;
     session.banners = session.banners.filter((b) => b.t < b.life);
     session.time += h;

@@ -150,5 +150,19 @@ export function drawPlunger(ctx, session, pal) {
   ctx.fillStyle = g;
   ctx.fillRect(x - 9, top - 3, 18, 7);
   ctx.fillRect(x - 3, top, 6, 1000 - top);
-  if (pull > 0.05) label(ctx, `${Math.round(pull * 100)}%`, x, top - 18, 9, pal.title, { glow: pal.glow });
+  // The pull gauge beside the lane, with the skill shot band marked.
+  const gx = p.laneLeft - 9;
+  const g0 = 900;
+  const g1 = 990;
+  ctx.fillStyle = 'rgba(0,0,0,0.6)';
+  ctx.fillRect(gx - 3, g0, 6, g1 - g0);
+  const [b0, b1] = session.trough.state.skillBand;
+  ctx.fillStyle = 'rgba(255,215,90,0.55)';
+  ctx.fillRect(gx - 3, g0 + (g1 - g0) * b0, 6, (g1 - g0) * (b1 - b0));
+  if (pull > 0) {
+    const inBand = pull >= b0 && pull <= b1;
+    ctx.fillStyle = inBand ? '#ffe14d' : '#ff7a3a';
+    ctx.fillRect(gx - 3, g0, 6, (g1 - g0) * pull);
+    label(ctx, inBand ? 'SKILL' : `${Math.round(pull * 100)}%`, x - 4, top - 18, 8, inBand ? '#ffe14d' : pal.title, { glow: pal.glow });
+  }
 }

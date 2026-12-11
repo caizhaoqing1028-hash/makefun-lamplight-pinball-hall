@@ -149,8 +149,8 @@ export const theme = {
 
     // Brass plate behind the top lanes.
     ctx.fillStyle = 'rgba(255,200,110,0.12)';
-    ctx.fillRect(170, 98, 132, 64);
-    label(ctx, 'LIGHT S-E-A FOR BONUS X', 236, 172, 7, 'rgba(255,230,180,0.7)');
+    ctx.fillRect(280, 98, 128, 66);
+    label(ctx, 'LIGHT S-E-A FOR BONUS X', 344, 174, 7, 'rgba(255,230,180,0.7)');
     label(ctx, 'LENS', 37, 378, 7, 'rgba(200,245,255,0.8)');
   },
 

@@ -1,0 +1,24 @@
+{
+  "table": "JADE SERPENT TEMPLE",
+  "lockRamp": "L",
+  "lockRampName": "SERPENT HEAD",
+  "lockBank": "masks",
+  "relightAfterLock": false,
+  "multiballName": "THE SERPENT WAKES",
+  "wizard": { "name": "WIZARD: THE EMERALD ECLIPSE", "desc": "EVERY SHOT 4,000,000 FOR 45 SECONDS", "seconds": 45, "shotValue": 4000000 },
+  "missions": [
+    { "name": "SERPENT'S HEAD", "desc": "MAKE 2 HEAD RAMPS", "event": "ramp", "id": "L", "count": 2, "time": 40, "award": 1500000 },
+    { "name": "SERPENT'S TAIL", "desc": "MAKE 2 TAIL RAMPS", "event": "ramp", "id": "R", "count": 2, "time": 40, "award": 1750000 },
+    { "name": "UNMASKED", "desc": "KNOCK DOWN 4 SERPENT MASKS", "event": "drop", "bank": "masks", "count": 4, "time": 45, "award": 2000000 },
+    { "name": "TEMPLE RUN", "desc": "SHOOT 3 ORBITS", "event": "orbit", "count": 3, "time": 45, "award": 2250000 },
+    { "name": "FOUR BRAZIERS", "desc": "HIT THE BUMPERS 24 TIMES", "event": "bumper", "count": 24, "time": 40, "award": 2500000 },
+    { "name": "STRIKE THE GONG", "desc": "SPIN THE GONG 30 TIMES", "event": "spin", "count": 30, "time": 40, "award": 2750000 },
+    { "name": "TRIAL BY FIRE", "desc": "HIT 8 F-I-R-E TARGETS", "event": "standup", "count": 8, "time": 45, "award": 3000000 },
+    { "name": "JADE PATH", "desc": "COMPLETE J-A-D TWICE", "event": "lanesComplete", "count": 2, "time": 50, "award": 3250000 },
+    { "name": "FIGURE EIGHT", "desc": "MAKE A 3-WAY COMBO", "event": "combo", "count": 2, "time": 45, "award": 3500000 },
+    { "name": "ALTAR OFFERING", "desc": "SINK THE JADE ALTAR TWICE", "event": "scoop", "count": 2, "time": 45, "award": 3750000 },
+    { "name": "COILS OF THE SERPENT", "desc": "MAKE 4 RAMPS", "event": "ramp", "count": 4, "time": 50, "award": 4000000 },
+    { "name": "THE THOUSAND MASKS", "desc": "CLEAR THE MASK BANK TWICE", "event": "bankComplete", "count": 2, "time": 60, "award": 4500000 },
+    { "name": "SERPENT KING", "desc": "MAKE 6 RAMPS OR ORBITS", "event": "shot", "count": 6, "time": 60, "award": 6000000 }
+  ]
+}

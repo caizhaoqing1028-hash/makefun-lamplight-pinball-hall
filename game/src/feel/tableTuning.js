@@ -13,8 +13,8 @@ export const TUNING = {
   ROLL_DAMP: 0.06,        // rolling resistance, fraction of speed lost per second
   FLIPPER_UP_SPEED: 38,   // rad / s while the button is held (a 58 degree stroke in 27 ms)
   FLIPPER_DOWN_SPEED: 20, // rad / s falling back
-  PLUNGER_MIN: 1500,
-  PLUNGER_MAX: 3350,
+  PLUNGER_MIN: 700,
+  PLUNGER_MAX: 3000,
   BALL_SAVE_SECONDS: 12,
   MULTIBALL_SAVE_SECONDS: 14,
   BALLS_PER_GAME: 3,

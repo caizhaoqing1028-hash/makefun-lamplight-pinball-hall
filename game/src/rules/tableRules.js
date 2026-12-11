@@ -113,14 +113,15 @@ export function createTableRules(session, sheet) {
     sense(ball) {
       save.sense(ball);
     },
-    // A ball left the playfield at the drain.
-    drained() {
+    // Balls left the playfield at the drain. While the saver is lit every drained ball is put
+    // back, in multiball too; otherwise the ball ends only when the last one is gone.
+    drained(count = 1) {
       if (st.phase !== 'play') return;
-      if (session.ballsInPlay() > 0 || session.trough.pending()) return;
       if (save.trySave()) {
-        session.trough.autoLaunch(1);
+        session.trough.autoLaunch(count);
         return;
       }
+      if (session.ballsInPlay() > 0 || session.trough.pending()) return;
       st.phase = 'bonus';
       st.mission.active = false;
       st.multiball = false;

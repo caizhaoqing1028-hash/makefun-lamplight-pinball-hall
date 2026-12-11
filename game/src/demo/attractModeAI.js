@@ -9,14 +9,20 @@ export function createAttractPlayer(session, rng, skill = 0.85) {
   const cradle = { L: 0, R: 0 };
   let plungeIn = 0.6 + rng() * 0.8;
   let pulling = false;
+  let pullFor = 0.45;
 
   return {
     update(dt) {
       const trough = session.trough;
       if (trough.ballOnPlunger()) {
         plungeIn -= dt;
-        if (!pulling && plungeIn < 0.9) { trough.setPulling(true); pulling = true; }
-        if (pulling && plungeIn <= 0) { trough.setPulling(false); pulling = false; plungeIn = 0.6 + rng() * 0.8; }
+        if (!pulling && plungeIn < pullFor) { trough.setPulling(true); pulling = true; }
+        if (pulling && plungeIn <= 0) {
+          trough.setPulling(false);
+          pulling = false;
+          plungeIn = 0.6 + rng() * 0.8;
+          pullFor = 0.2 + rng() * 0.75;   // a soft plunge for the skill shot, a hard one for the orbit
+        }
       }
       for (const f of session.flippers) {
         const side = f.side;

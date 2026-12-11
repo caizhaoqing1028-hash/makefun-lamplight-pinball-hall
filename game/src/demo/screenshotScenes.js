@@ -37,20 +37,24 @@ export async function stageScene(app, name, { openTable, showSelect, params, TAB
   if (name === 'play') {
     run(app, secs || 8, ai);
   } else if (name === 'cover') {
-    // Mid-game: five missions done, the playfield at 5X, then the third lock starts multiball.
+    // Mid-game: five missions done and the sixth running, the playfield at 5X, then the third
+    // lock starts multiball; both ramps pay jackpots and the scoop pays the super jackpot.
     st.ballNumber = 2;
     st.mission.index = 5; st.mission.done = 5;
     run(app, 2.5, ai);
+    s.rules.ladder.start();
     s.rules.multiplier.raise(4);
     st.bonusX = 4;
     st.lock.locked = 2; st.lock.lit = true;
     s.rules.lock.startMultiball();
     run(app, secs || 5.5, ai);
-    // A ramp made with jackpots lit: the jackpot pays through the rules as in play.
-    s.emit('ramp', { id: s.layout.ramps[0].id, name: s.layout.ramps[0].name, x: 120, y: 470, ball: s.balls[0] });
-    st.combo.count = 3; st.combo.timer = 3;
-    s.emit('ramp', { id: s.layout.ramps[1].id, name: s.layout.ramps[1].name, x: 340, y: 450, ball: s.balls[0] });
-    run(app, 0.3, ai);
+    const [r0, r1] = s.layout.ramps;
+    s.emit('ramp', { id: r0.id, name: r0.name, x: r0.path.at(-1)[0], y: r0.path.at(-1)[1], ball: s.balls[0] });
+    s.emit('ramp', { id: r1.id, name: r1.name, x: r1.path.at(-1)[0], y: r1.path.at(-1)[1], ball: s.balls[0] });
+    st.combo.count = 4; st.combo.timer = 3;
+    const scoop = s.layout.scoops[0];
+    s.emit('scoop', { id: scoop.id, x: scoop.x, y: scoop.y, ball: s.balls[0] });
+    run(app, 0.35, ai);
   } else if (name === 'mission') {
     st.ballNumber = 1;
     st.mission.index = 3; st.mission.done = 3;

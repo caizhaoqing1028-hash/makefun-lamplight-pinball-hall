@@ -7,7 +7,7 @@ import { createBall } from './ballWithRealWeight.js';
 // a multiball are fired automatically, one at a time, as soon as the lane is clear.
 export function createPlungerAndTrough(session) {
   const p = session.layout.plunger;
-  const st = { pull: 0, pulling: false, autoQueue: 0, autoDelay: 0, launches: 0 };
+  const st = { pull: 0, pulling: false, autoQueue: 0, autoDelay: 0, launches: 0, skillBand: SKILL_BAND };
 
   function ballOnPlunger() {
     for (const b of session.balls) {
@@ -28,7 +28,7 @@ export function createPlungerAndTrough(session) {
   }
 
   function fire(ball, strength) {
-    ball.vy = -(TUNING.PLUNGER_MIN + (TUNING.PLUNGER_MAX - TUNING.PLUNGER_MIN) * strength);
+    ball.vy = -plungerSpeed(strength);
     ball.vx = 0;
     st.launches++;
     session.emit('launch', { strength, x: ball.x, y: ball.y });
@@ -57,7 +57,7 @@ export function createPlungerAndTrough(session) {
       st.pull = 0;
     },
     update(dt) {
-      if (st.pulling) st.pull = Math.min(1, st.pull + dt * 1.15);
+      if (st.pulling) st.pull = Math.min(1, st.pull + dt * 0.8);
       if (st.autoQueue > 0) {
         st.autoDelay -= dt;
         if (st.autoDelay <= 0 && !laneBusy()) {
@@ -68,4 +68,19 @@ export function createPlungerAndTrough(session) {
       }
     },
   };
+}
+
+// The plunger's pull-to-speed curve. The middle of the pull (the SKILL band marked on the gauge)
+// spreads the narrow range of speeds that lets the ball die on the arch and drop into the top
+// lanes (weaker: the right lane, stronger: the left), so the skill shot is a matter of feel. A
+// short pull falls back down the lane; a full pull rides the arch round the left orbit.
+const SKILL_BAND = [0.35, 0.65];
+const BAND_SPEEDS = [1665, 1755];
+
+export function plungerSpeed(k) {
+  const [a, b] = SKILL_BAND;
+  const [lo, hi] = BAND_SPEEDS;
+  if (k <= a) return TUNING.PLUNGER_MIN + (lo - TUNING.PLUNGER_MIN) * (k / a);
+  if (k <= b) return lo + (hi - lo) * ((k - a) / (b - a));
+  return hi + (TUNING.PLUNGER_MAX - hi) * ((k - b) / (1 - b));
 }
