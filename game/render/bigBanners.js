@@ -16,14 +16,14 @@ const TONES = {
 };
 const BIG = new Set(['jackpot', 'multiball', 'wizard', 'red', 'combo', 'mult', 'gold', 'mission', 'title', 'blue']);
 
-export function drawBigBanner(ctx, session, cx, cy) {
+export function drawBigBanner(ctx, session, cx, cy, zoom = 1) {
   const b = [...session.banners].reverse().find((x) => BIG.has(x.tone));
   if (!b) return;
   const [fill, glowColor, sub] = TONES[b.tone] ?? TONES.gold;
   const inT = Math.min(1, b.t / 0.18);
   const outT = Math.min(1, (b.life - b.t) / 0.3);
   const k = Math.min(inT, outT);
-  const scale = 0.6 + 0.4 * inT + (b.tone === 'jackpot' ? Math.sin(b.t * 18) * 0.03 : 0);
+  const scale = zoom * (0.6 + 0.4 * inT + (b.tone === 'jackpot' ? Math.sin(b.t * 18) * 0.03 : 0));
   ctx.save();
   ctx.globalAlpha = k;
   ctx.translate(cx, cy);

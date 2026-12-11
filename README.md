@@ -63,7 +63,10 @@ Every table has its own layout, rule sheet with 13 missions and a wizard mode, c
 - **3D** (`game/render3d`): three.js r170 (vendored as `game/vendor/three.module.min.js`). The table
   model is built from the same layout file the physics uses: steel rails, rubber posts, sling plastics,
   bumpers, clear ramps on supports, flippers and chrome balls with real shadows and reflections. The
-  playfield is a live canvas texture whose inserts glow through an emissive map.
+  playfield is a live canvas texture whose inserts glow through an emissive map, uploaded as plain
+  8-bit colour and decoded from sRGB in the shader (an sRGB texture format made the browser copy the
+  canvas the slow way: 22 ms a frame before, 6 ms after). Lamps bloom through a three-level blur
+  (`game/render3d/glowBloom.js`), and the menu draws every table in 3D through a preview camera.
 - **Physics** (`game/physics`, `game/flippers`, `game/ball`): fixed 120 Hz steps, each split into 8
   substeps so a fast ball never passes through a rail. Circles, capsules and segments with restitution
   and Coulomb friction per material. Flippers are tapered capsules turning at 38 rad/s, and the moving

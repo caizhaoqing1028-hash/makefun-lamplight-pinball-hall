@@ -270,7 +270,8 @@ function draw() {
     v.hud.draw(ctx, s, app.t, extra);
   }
   if (s.state.bonus) drawBonusTally(ctx, s, app.def.theme.palette, () => synth.play('bonusTick'));
-  else drawBigBanner(ctx, s, 640, in3d ? 400 : 300);
+  // In 3D the banner sits low, over the mission ladder, leaving the targets and shots above it in view.
+  else drawBigBanner(ctx, s, 640, in3d ? 482 : 300, in3d ? 0.88 : 1);
   if (app.screen === 'over') drawGameOver(ctx, app.over, app.def.theme, app.t);
 }
 
