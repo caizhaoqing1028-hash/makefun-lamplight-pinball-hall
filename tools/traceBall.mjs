@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
-import { createTableInPlay } from '../game/src/play/tableInPlay.js';
-import { createAttractPlayer } from '../game/src/demo/attractModeAI.js';
-import { seededRandom } from '../game/src/core/seededRandom.js';
-import { mergeLayouts } from '../game/src/tables/tableLoader.js';
-const r='game/src/tables/';
+import { createTableInPlay } from '../game/play/tableInPlay.js';
+import { createAttractPlayer } from '../game/demo/attractModeAI.js';
+import { seededRandom } from '../game/core/seededRandom.js';
+import { mergeLayouts } from '../game/tables/tableLoader.js';
+const r='game/tables/';
 const layout=mergeLayouts(JSON.parse(readFileSync(r+'sharedLowerPlayfield.json')),JSON.parse(readFileSync(r+'abyssalLighthouse/layout.json')));
 const sheet=JSON.parse(readFileSync(r+'abyssalLighthouse/missions.json'));
 const rng=seededRandom(1);

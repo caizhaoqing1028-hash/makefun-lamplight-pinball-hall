@@ -1,0 +1,90 @@
+{
+  "id": "jadeSerpentTemple",
+  "name": "JADE SERPENT TEMPLE",
+  "include": "sharedLowerPlayfield",
+  "hardware": { "rail": "#e6c66e", "railWood": "#6b4a2c", "rubber": "#e8402a", "plastic": "#1ea56b", "bumperBody": "#0e5a38", "bumperCap": "#ffe08a", "pocket": "#e6c66e" },
+  "walls": [
+    { "id": "orbitDeflectorLeft", "pts": [[20, 500], [50, 532]], "r": 4, "mat": "rubber" },
+    { "id": "orbitDeflectorRight", "pts": [[444, 500], [416, 532]], "r": 4, "mat": "rubber" },
+    { "id": "orbitInnerLeft", "pts": [[56, 480], [56, 250]], "r": 4, "mat": "metal" },
+    { "id": "orbitInnerLeftArc", "arc": [250, 250, 194, 180, 212], "seg": 8, "r": 4, "mat": "metal" },
+    { "id": "orbitInnerRight", "pts": [[410, 480], [410, 250]], "r": 4, "mat": "metal" },
+    { "id": "orbitInnerRightArc", "arc": [250, 250, 160, 342, 360], "seg": 6, "r": 4, "mat": "metal" },
+    { "id": "laneGuide1", "pts": [[284, 108], [284, 150]], "r": 4, "mat": "metal" },
+    { "id": "laneGuide2", "pts": [[324, 104], [324, 150]], "r": 4, "mat": "metal" },
+    { "id": "laneGuide3", "pts": [[364, 100], [364, 150]], "r": 4, "mat": "metal" },
+    { "id": "laneGuide4", "pts": [[404, 126], [404, 156]], "r": 4, "mat": "metal" },
+    { "id": "rampPocketL", "pts": [[92, 498], [92, 458], [120, 442], [148, 458], [148, 498]], "r": 4, "mat": "plastic" },
+    { "id": "rampPocketR", "pts": [[318, 474], [318, 434], [346, 418], [374, 434], [374, 474]], "r": 4, "mat": "plastic" }
+  ],
+  "posts": [
+    { "x": 284, "y": 152, "r": 5 }, { "x": 324, "y": 152, "r": 5 },
+    { "x": 364, "y": 152, "r": 5 }, { "x": 404, "y": 158, "r": 5 },
+    { "x": 56, "y": 482, "r": 6 }, { "x": 410, "y": 482, "r": 6 }
+  ],
+  "bumpers": [
+    { "id": "b1", "x": 270, "y": 200, "r": 21 },
+    { "id": "b2", "x": 226, "y": 250, "r": 21 },
+    { "id": "b3", "x": 314, "y": 250, "r": 21 },
+    { "id": "b4", "x": 270, "y": 300, "r": 21 }
+  ],
+  "dropBanks": [
+    { "id": "masks", "name": "SERPENT MASKS", "targets": [
+      { "a": [181, 584], "b": [199, 584] }, { "a": [202, 584], "b": [220, 584] }, { "a": [223, 584], "b": [241, 584] },
+      { "a": [244, 584], "b": [262, 584] }
+    ] }
+  ],
+  "standups": [
+    { "id": "s1", "label": "F", "a": [443, 545], "b": [443, 567] },
+    { "id": "s2", "label": "I", "a": [443, 571], "b": [443, 593] },
+    { "id": "s3", "label": "R", "a": [443, 597], "b": [443, 619] },
+    { "id": "s4", "label": "E", "a": [443, 623], "b": [443, 645] }
+  ],
+  "lanes": [
+    { "id": "top1", "group": "top", "label": "J", "x": 304, "y": 130, "r": 10 },
+    { "id": "top2", "group": "top", "label": "A", "x": 344, "y": 130, "r": 10 },
+    { "id": "top3", "group": "top", "label": "D", "x": 384, "y": 130, "r": 10 }
+  ],
+  "spinners": [
+    { "id": "gong", "name": "GONG SPINNER", "a": [21, 395], "b": [52, 395] }
+  ],
+  "gates": [
+    { "id": "orbit:L", "a": [21, 445], "b": [52, 445], "dir": [0, -1] },
+    { "id": "orbit:R", "a": [414, 445], "b": [444, 445], "dir": [0, -1] }
+  ],
+  "ramps": [
+    { "id": "L", "name": "SERPENT HEAD", "mouth": { "a": [96, 490], "b": [144, 490] }, "dir": [0, -1], "minSpeed": 650,
+      "color": "#5dffa8",
+      "path": [[120, 490, 0], [122, 420, 10], [128, 350, 20], [150, 290, 28], [196, 250, 34], [260, 236, 38], [322, 252, 36],
+               [372, 296, 32], [400, 360, 28], [410, 450, 22], [404, 540, 16], [394, 620, 10], [386, 676, 4]] },
+    { "id": "R", "name": "SERPENT TAIL", "mouth": { "a": [322, 466], "b": [370, 466] }, "dir": [0, -1], "minSpeed": 650,
+      "color": "#ffcb4a",
+      "path": [[346, 466, 0], [344, 396, 10], [338, 330, 20], [312, 276, 28], [262, 248, 34], [200, 248, 38], [140, 270, 36],
+               [92, 320, 32], [66, 380, 28], [58, 460, 22], [62, 545, 16], [70, 622, 10], [80, 676, 4]] }
+  ],
+  "scoops": [
+    { "id": "altar", "name": "JADE ALTAR", "x": 221, "y": 500, "r": 15, "eject": [-240, 640] }
+  ],
+  "inserts": [
+    { "x": 120, "y": 532, "kind": "arrow", "angle": -90, "size": 16, "label": "HEAD", "light": "ramp:L" },
+    { "x": 346, "y": 508, "kind": "arrow", "angle": -90, "size": 16, "label": "TAIL", "light": "ramp:R" },
+    { "x": 37, "y": 488, "kind": "arrow", "angle": -90, "size": 12, "label": "", "light": "orbit:L" },
+    { "x": 429, "y": 470, "kind": "arrow", "angle": -90, "size": 12, "label": "", "light": "orbit:R" },
+    { "x": 221, "y": 545, "kind": "arrow", "angle": -90, "size": 12, "label": "ALTAR", "light": "scoop" },
+    { "x": 106, "y": 566, "kind": "round", "size": 7, "label": "", "light": "lock:1" },
+    { "x": 120, "y": 578, "kind": "round", "size": 7, "label": "", "light": "lock:2" },
+    { "x": 134, "y": 566, "kind": "round", "size": 7, "label": "", "light": "lock:3" },
+    { "x": 120, "y": 600, "kind": "text", "size": 8, "label": "LOCK", "light": "lockLit" },
+    { "x": 190, "y": 634, "kind": "round", "size": 10, "label": "2X", "light": "mult:2" },
+    { "x": 217, "y": 640, "kind": "round", "size": 10, "label": "3X", "light": "mult:3" },
+    { "x": 249, "y": 640, "kind": "round", "size": 10, "label": "4X", "light": "mult:4" },
+    { "x": 276, "y": 634, "kind": "round", "size": 10, "label": "5X", "light": "mult:5" },
+    { "x": 233, "y": 720, "kind": "ladder", "size": 48, "label": "MISSIONS", "light": "mission" },
+    { "x": 233, "y": 802, "kind": "round", "size": 11, "label": "EB", "light": "eb" },
+    { "x": 432, "y": 556, "kind": "round", "size": 6, "label": "", "light": "standup:s1" },
+    { "x": 432, "y": 582, "kind": "round", "size": 6, "label": "", "light": "standup:s2" },
+    { "x": 432, "y": 608, "kind": "round", "size": 6, "label": "", "light": "standup:s3" },
+    { "x": 432, "y": 634, "kind": "round", "size": 6, "label": "", "light": "standup:s4" },
+    { "x": 222, "y": 604, "kind": "text", "size": 8, "label": "SERPENT MASKS", "light": "bank:masks" }
+  ]
+}

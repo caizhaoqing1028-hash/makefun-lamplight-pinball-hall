@@ -4,12 +4,12 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createTableInPlay } from '../game/src/play/tableInPlay.js';
-import { createAttractPlayer } from '../game/src/demo/attractModeAI.js';
-import { seededRandom } from '../game/src/core/seededRandom.js';
-import { mergeLayouts } from '../game/src/tables/tableLoader.js';
+import { createTableInPlay } from '../game/play/tableInPlay.js';
+import { createAttractPlayer } from '../game/demo/attractModeAI.js';
+import { seededRandom } from '../game/core/seededRandom.js';
+import { mergeLayouts } from '../game/tables/tableLoader.js';
 
-const root = fileURLToPath(new URL('../game/src/tables/', import.meta.url));
+const root = fileURLToPath(new URL('../game/tables/', import.meta.url));
 const minutes = Number(process.argv[2] ?? 4);
 const only = process.argv[3];
 const readJson = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));

@@ -1,13 +1,13 @@
 // Shot map: for each flipper, drop a ball onto the bat and flip after every delay from 0 to
 // 0.5 s; report which shot each delay makes. Shows which targets a player can aim at.
 import { readFileSync } from 'node:fs';
-import { createTableInPlay } from '../game/src/play/tableInPlay.js';
-import { seededRandom } from '../game/src/core/seededRandom.js';
-import { mergeLayouts } from '../game/src/tables/tableLoader.js';
-import { createBall } from '../game/src/ball/ballWithRealWeight.js';
+import { createTableInPlay } from '../game/play/tableInPlay.js';
+import { seededRandom } from '../game/core/seededRandom.js';
+import { mergeLayouts } from '../game/tables/tableLoader.js';
+import { createBall } from '../game/ball/ballWithRealWeight.js';
 
 const id = process.argv[2] ?? 'abyssalLighthouse';
-const r = 'game/src/tables/';
+const r = 'game/tables/';
 const own = JSON.parse(readFileSync(`${r}${id}/layout.json`, 'utf8'));
 const layout = mergeLayouts(JSON.parse(readFileSync(`${r}sharedLowerPlayfield.json`, 'utf8')), own);
 const sheet = JSON.parse(readFileSync(`${r}${id}/missions.json`, 'utf8'));

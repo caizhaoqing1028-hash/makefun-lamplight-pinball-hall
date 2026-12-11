@@ -1,14 +1,14 @@
 // Angle map: fire a ball from each flipper's sweet spot at every angle and report the first
 // shot it makes. Used to place ramps, orbits and the scoop where a flipper can aim at them.
 import { readFileSync } from 'node:fs';
-import { createTableInPlay } from '../game/src/play/tableInPlay.js';
-import { seededRandom } from '../game/src/core/seededRandom.js';
-import { mergeLayouts } from '../game/src/tables/tableLoader.js';
-import { createBall } from '../game/src/ball/ballWithRealWeight.js';
+import { createTableInPlay } from '../game/play/tableInPlay.js';
+import { seededRandom } from '../game/core/seededRandom.js';
+import { mergeLayouts } from '../game/tables/tableLoader.js';
+import { createBall } from '../game/ball/ballWithRealWeight.js';
 
 const id = process.argv[2] ?? 'abyssalLighthouse';
 const speed = Number(process.argv[3] ?? 2700);
-const r = 'game/src/tables/';
+const r = 'game/tables/';
 const layout = mergeLayouts(JSON.parse(readFileSync(`${r}sharedLowerPlayfield.json`, 'utf8')), JSON.parse(readFileSync(`${r}${id}/layout.json`, 'utf8')));
 const sheet = JSON.parse(readFileSync(`${r}${id}/missions.json`, 'utf8'));
 const KEY = new Set(['ramp', 'orbit', 'scoop', 'bumper', 'drop', 'standup', 'lane', 'rampFail', 'drain']);

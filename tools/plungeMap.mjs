@@ -1,12 +1,12 @@
 // Plunge map: launch a ball at every plunger strength and report what it hits first, so the
 // skill shot lanes and the orbit are both reachable from the plunger.
 import { readFileSync } from 'node:fs';
-import { createTableInPlay } from '../game/src/play/tableInPlay.js';
-import { seededRandom } from '../game/src/core/seededRandom.js';
-import { mergeLayouts } from '../game/src/tables/tableLoader.js';
+import { createTableInPlay } from '../game/play/tableInPlay.js';
+import { seededRandom } from '../game/core/seededRandom.js';
+import { mergeLayouts } from '../game/tables/tableLoader.js';
 
 const id = process.argv[2] ?? 'abyssalLighthouse';
-const r = 'game/src/tables/';
+const r = 'game/tables/';
 const layout = mergeLayouts(JSON.parse(readFileSync(`${r}sharedLowerPlayfield.json`, 'utf8')), JSON.parse(readFileSync(`${r}${id}/layout.json`, 'utf8')));
 const sheet = JSON.parse(readFileSync(`${r}${id}/missions.json`, 'utf8'));
 const row = [];

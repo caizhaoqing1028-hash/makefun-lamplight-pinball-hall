@@ -1,0 +1,86 @@
+{
+  "id": "abyssalLighthouse",
+  "name": "ABYSSAL LIGHTHOUSE",
+  "include": "sharedLowerPlayfield",
+  "hardware": { "rail": "#c3ced3", "railWood": "#7a5634", "rubber": "#ff8a3a", "plastic": "#1f8aa1", "bumperBody": "#13697d", "bumperCap": "#ffd27a", "pocket": "#a9dce8" },
+  "walls": [
+    { "id": "orbitDeflectorLeft", "pts": [[20, 500], [50, 532]], "r": 4, "mat": "rubber" },
+    { "id": "orbitDeflectorRight", "pts": [[444, 500], [416, 532]], "r": 4, "mat": "rubber" },
+    { "id": "orbitInnerLeft", "pts": [[56, 480], [56, 250]], "r": 4, "mat": "metal" },
+    { "id": "orbitInnerLeftArc", "arc": [250, 250, 194, 180, 212], "seg": 8, "r": 4, "mat": "metal" },
+    { "id": "orbitInnerRight", "pts": [[410, 480], [410, 250]], "r": 4, "mat": "metal" },
+    { "id": "orbitInnerRightArc", "arc": [250, 250, 160, 342, 360], "seg": 6, "r": 4, "mat": "metal" },
+    { "id": "laneGuide1", "pts": [[284, 108], [284, 150]], "r": 4, "mat": "metal" },
+    { "id": "laneGuide2", "pts": [[324, 104], [324, 150]], "r": 4, "mat": "metal" },
+    { "id": "laneGuide3", "pts": [[364, 100], [364, 150]], "r": 4, "mat": "metal" },
+    { "id": "laneGuide4", "pts": [[404, 126], [404, 156]], "r": 4, "mat": "metal" },
+    { "id": "rampPocketL", "pts": [[92, 478], [92, 438], [124, 422], [156, 438], [156, 478]], "r": 4, "mat": "plastic" },
+    { "id": "rampPocketR", "pts": [[310, 454], [310, 414], [340, 398], [370, 414], [370, 454]], "r": 4, "mat": "plastic" }
+  ],
+  "posts": [
+    { "x": 284, "y": 152, "r": 5 }, { "x": 324, "y": 152, "r": 5 },
+    { "x": 364, "y": 152, "r": 5 }, { "x": 404, "y": 158, "r": 5 },
+    { "x": 56, "y": 482, "r": 6 }, { "x": 410, "y": 482, "r": 6 }
+  ],
+  "bumpers": [
+    { "id": "b1", "x": 252, "y": 214, "r": 24 },
+    { "id": "b2", "x": 330, "y": 210, "r": 24 },
+    { "id": "b3", "x": 290, "y": 274, "r": 24 }
+  ],
+  "dropBanks": [
+    { "id": "teeth", "name": "ANGLER TEETH", "targets": [
+      { "a": [180, 568], "b": [204, 568] }, { "a": [209, 568], "b": [233, 568] }, { "a": [238, 568], "b": [262, 568] }
+    ] }
+  ],
+  "standups": [
+    { "id": "s1", "label": "S", "a": [23, 526], "b": [23, 552] },
+    { "id": "s2", "label": "O", "a": [23, 562], "b": [23, 588] },
+    { "id": "s3", "label": "S", "a": [23, 598], "b": [23, 624] }
+  ],
+  "lanes": [
+    { "id": "top1", "group": "top", "label": "S", "x": 304, "y": 130, "r": 10 },
+    { "id": "top2", "group": "top", "label": "E", "x": 344, "y": 130, "r": 10 },
+    { "id": "top3", "group": "top", "label": "A", "x": 384, "y": 130, "r": 10 }
+  ],
+  "spinners": [
+    { "id": "lens", "name": "LENS SPINNER", "a": [21, 395], "b": [52, 395] }
+  ],
+  "gates": [
+    { "id": "orbit:L", "a": [21, 445], "b": [52, 445], "dir": [0, -1] },
+    { "id": "orbit:R", "a": [414, 445], "b": [444, 445], "dir": [0, -1] }
+  ],
+  "ramps": [
+    { "id": "L", "name": "LAMP RAMP", "mouth": { "a": [96, 470], "b": [152, 470] }, "dir": [0, -1], "minSpeed": 650,
+      "color": "#6fe6ff",
+      "path": [[124, 470, 0], [122, 400, 10], [118, 322, 22], [108, 254, 30], [90, 210, 34], [66, 214, 34],
+               [50, 268, 30], [46, 360, 26], [48, 470, 22], [56, 560, 16], [68, 630, 10], [80, 676, 4]] },
+    { "id": "R", "name": "TIDE RAMP", "mouth": { "a": [314, 446], "b": [366, 446] }, "dir": [0, -1], "minSpeed": 650,
+      "color": "#ffc46b",
+      "path": [[340, 446, 0], [342, 378, 12], [350, 300, 24], [362, 232, 32], [388, 192, 34], [418, 206, 34],
+               [430, 262, 30], [432, 360, 26], [424, 470, 22], [408, 560, 16], [394, 630, 10], [386, 676, 4]] }
+  ],
+  "scoops": [
+    { "id": "bell", "name": "DIVING BELL", "x": 221, "y": 472, "r": 15, "eject": [-260, 640] }
+  ],
+  "inserts": [
+    { "x": 124, "y": 514, "kind": "arrow", "angle": -90, "size": 16, "label": "LAMP", "light": "ramp:L" },
+    { "x": 340, "y": 490, "kind": "arrow", "angle": -90, "size": 16, "label": "TIDE", "light": "ramp:R" },
+    { "x": 37, "y": 488, "kind": "arrow", "angle": -90, "size": 12, "label": "", "light": "orbit:L" },
+    { "x": 429, "y": 520, "kind": "arrow", "angle": -90, "size": 12, "label": "", "light": "orbit:R" },
+    { "x": 221, "y": 520, "kind": "arrow", "angle": -90, "size": 13, "label": "BELL", "light": "scoop" },
+    { "x": 110, "y": 552, "kind": "round", "size": 7, "label": "", "light": "lock:1" },
+    { "x": 124, "y": 564, "kind": "round", "size": 7, "label": "", "light": "lock:2" },
+    { "x": 138, "y": 552, "kind": "round", "size": 7, "label": "", "light": "lock:3" },
+    { "x": 124, "y": 586, "kind": "text", "size": 8, "label": "LOCK", "light": "lockLit" },
+    { "x": 190, "y": 640, "kind": "round", "size": 10, "label": "2X", "light": "mult:2" },
+    { "x": 217, "y": 646, "kind": "round", "size": 10, "label": "3X", "light": "mult:3" },
+    { "x": 249, "y": 646, "kind": "round", "size": 10, "label": "4X", "light": "mult:4" },
+    { "x": 276, "y": 640, "kind": "round", "size": 10, "label": "5X", "light": "mult:5" },
+    { "x": 233, "y": 718, "kind": "ladder", "size": 48, "label": "MISSIONS", "light": "mission" },
+    { "x": 233, "y": 800, "kind": "round", "size": 11, "label": "EB", "light": "eb" },
+    { "x": 34, "y": 539, "kind": "round", "size": 6, "label": "", "light": "standup:s1" },
+    { "x": 34, "y": 575, "kind": "round", "size": 6, "label": "", "light": "standup:s2" },
+    { "x": 34, "y": 611, "kind": "round", "size": 6, "label": "", "light": "standup:s3" },
+    { "x": 221, "y": 588, "kind": "text", "size": 8, "label": "ANGLER TEETH", "light": "bank:teeth" }
+  ]
+}
