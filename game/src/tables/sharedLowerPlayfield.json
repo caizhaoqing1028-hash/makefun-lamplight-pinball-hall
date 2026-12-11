@@ -1,0 +1,44 @@
+{
+  "note": "The cabinet every table shares: outer rails, top arch, plunger lane and its one-way gate, inlanes, outlanes, slingshots and flippers. Table units: 500 x 1000.",
+  "walls": [
+    { "id": "outerLeft", "pts": [[18, 1030], [18, 250]], "r": 4, "mat": "wood" },
+    { "id": "topArch", "arc": [250, 250, 232, 180, 360], "seg": 44, "r": 4, "mat": "metal" },
+    { "id": "outerRight", "pts": [[482, 250], [482, 1030]], "r": 4, "mat": "wood" },
+    { "id": "plungerLaneWall", "pts": [[448, 1030], [448, 300]], "r": 4, "mat": "metal" },
+    { "id": "guideLeft", "pts": [[60, 640], [60, 800], [122, 858]], "r": 4, "mat": "metal" },
+    { "id": "guideRight", "pts": [[406, 640], [406, 800], [344, 858]], "r": 4, "mat": "metal" },
+    { "id": "plungerFloor", "pts": [[452, 962], [480, 962]], "r": 3, "mat": "metal" }
+  ],
+  "oneWay": [
+    { "id": "laneGate", "a": [450, 302], "b": [482, 266], "n": [-0.747, -0.664] }
+  ],
+  "posts": [
+    { "x": 60, "y": 640, "r": 6 },
+    { "x": 406, "y": 640, "r": 6 }
+  ],
+  "slings": [
+    { "id": "L", "a": [100, 690], "b": [100, 790], "c": [148, 826] },
+    { "id": "R", "a": [366, 690], "b": [366, 790], "c": [318, 826] }
+  ],
+  "flippers": [
+    { "id": "L", "side": "L", "x": 133, "y": 878, "len": 80, "rest": 30, "up": -28 },
+    { "id": "R", "side": "R", "x": 333, "y": 878, "len": 80, "rest": 150, "up": 208 }
+  ],
+  "plunger": { "x": 466, "y": 947, "laneLeft": 452, "laneRight": 480, "floorY": 962 },
+  "kickback": { "x": 38, "y": 862, "r": 15 },
+  "outlanes": [
+    { "id": "L", "x": 38, "y": 760, "r": 13 },
+    { "id": "R", "x": 427, "y": 760, "r": 13 }
+  ],
+  "inlanes": [
+    { "id": "L", "x": 80, "y": 760, "r": 13 },
+    { "id": "R", "x": 386, "y": 760, "r": 13 }
+  ],
+  "drainY": 1015,
+  "inserts": [
+    { "x": 233, "y": 906, "kind": "shield", "size": 15, "label": "SHOOT AGAIN", "light": "shootAgain" },
+    { "x": 38, "y": 818, "kind": "arrow", "angle": -90, "size": 11, "label": "KICK", "light": "kickback" },
+    { "x": 80, "y": 728, "kind": "round", "size": 7, "label": "", "light": "inlane:L" },
+    { "x": 386, "y": 728, "kind": "round", "size": 7, "label": "", "light": "inlane:R" }
+  ]
+}

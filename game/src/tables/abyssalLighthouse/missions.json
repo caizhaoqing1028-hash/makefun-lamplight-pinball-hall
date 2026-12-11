@@ -1,0 +1,24 @@
+{
+  "table": "ABYSSAL LIGHTHOUSE",
+  "lockRamp": "L",
+  "lockRampName": "LAMP RAMP",
+  "lockBank": "teeth",
+  "relightAfterLock": false,
+  "multiballName": "THE LAMP WAKES THE DEEP",
+  "wizard": { "name": "WIZARD: ETERNAL BEAM", "desc": "EVERY SHOT 3,000,000 FOR 45 SECONDS", "seconds": 45, "shotValue": 3000000 },
+  "missions": [
+    { "name": "LIGHT THE LAMP", "desc": "MAKE 2 LAMP RAMPS", "event": "ramp", "id": "L", "count": 2, "time": 40, "award": 1500000 },
+    { "name": "TIDE TURNER", "desc": "MAKE 2 TIDE RAMPS", "event": "ramp", "id": "R", "count": 2, "time": 40, "award": 1750000 },
+    { "name": "ANGLER'S GRIN", "desc": "KNOCK DOWN 3 ANGLER TEETH", "event": "drop", "bank": "teeth", "count": 3, "time": 45, "award": 2000000 },
+    { "name": "UNDERTOW", "desc": "SHOOT 3 ORBITS", "event": "orbit", "count": 3, "time": 45, "award": 2250000 },
+    { "name": "STORM SURGE", "desc": "HIT THE BUMPERS 20 TIMES", "event": "bumper", "count": 20, "time": 40, "award": 2500000 },
+    { "name": "LENS GRINDER", "desc": "SPIN THE LENS 30 TIMES", "event": "spin", "count": 30, "time": 40, "award": 2750000 },
+    { "name": "SOS SIGNAL", "desc": "HIT 6 S-O-S TARGETS", "event": "standup", "count": 6, "time": 45, "award": 3000000 },
+    { "name": "SEA LANES", "desc": "COMPLETE S-E-A TWICE", "event": "lanesComplete", "count": 2, "time": 50, "award": 3250000 },
+    { "name": "RIPTIDE", "desc": "MAKE A 3-WAY COMBO", "event": "combo", "count": 2, "time": 45, "award": 3500000 },
+    { "name": "BELL DIVER", "desc": "SINK THE DIVING BELL TWICE", "event": "scoop", "count": 2, "time": 45, "award": 3750000 },
+    { "name": "FULL BEAM", "desc": "MAKE 4 RAMPS", "event": "ramp", "count": 4, "time": 50, "award": 4000000 },
+    { "name": "KRAKEN'S MAW", "desc": "CLEAR THE ANGLER BANK TWICE", "event": "bankComplete", "count": 2, "time": 60, "award": 4500000 },
+    { "name": "KEEPER OF THE LIGHT", "desc": "MAKE 6 RAMPS OR ORBITS", "event": "shot", "count": 6, "time": 60, "award": 6000000 }
+  ]
+}
