@@ -5,7 +5,7 @@ export const TUNING = {
   TABLE_H: 1000,
   SCREEN_W: 1280,
   SCREEN_H: 720,
-  BALL_R: 11.5,
+  BALL_R: 12.5,
   GRAVITY: 1580,          // units / s^2 along the tilted playfield
   STEP: 1 / 120,          // fixed physics step
   SUBSTEPS: 8,            // substeps per fixed step, so a fast ball never tunnels a wall

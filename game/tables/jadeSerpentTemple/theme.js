@@ -7,6 +7,7 @@ export const theme = {
   name: 'JADE SERPENT TEMPLE',
   tagline: 'THE SERPENT WAKES',
   palette: {
+    gi: '#ffc880', flasher: '#ff3a2a',
     cabinet: '#2a1a0c', cabinetDark: '#100904', rail: '#e6c66e', railWood: '#6b4a2c', plasticEdge: '#a8ffd0',
     plastic: '#1ea56b', plasticDark: '#0a4228', rubber: '#e8402a', flipper: '#f5ecd2', glow: '#ffb43a',
     insert: '#ffcc33', ladder: '#5dffa8', bumperCap: '#ffe08a', bumperRing: '#0e5a38', bumperGlow: '#ff8a2a',

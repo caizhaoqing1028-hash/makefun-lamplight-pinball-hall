@@ -75,7 +75,7 @@ export function createPlungerAndTrough(session) {
 // lanes (weaker: the right lane, stronger: the left), so the skill shot is a matter of feel. A
 // short pull falls back down the lane; a full pull rides the arch round the left orbit.
 const SKILL_BAND = [0.35, 0.65];
-const BAND_SPEEDS = [1665, 1755];
+const BAND_SPEEDS = [1684, 1734];
 
 export function plungerSpeed(k) {
   const [a, b] = SKILL_BAND;

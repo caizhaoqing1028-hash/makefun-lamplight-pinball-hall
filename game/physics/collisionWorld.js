@@ -79,6 +79,8 @@ export function createCollisionWorld(cellSize = 40) {
       if (dist < 1e-6) { nx = 0; ny = -1; dist = 1; }
       nx /= dist;
       ny /= dist;
+      // A ball dead on top of a round post is balanced on a knife edge; a real one never stays.
+      if (s.kind === 'circle' && ny < -0.995 && Math.abs(ball.vx) < 4) ball.vx += (ball.id % 2 ? 6 : -6);
       const speed = resolveContact(ball, nx, ny, reach - dist, s.mat);
       if (s.onHit) s.onHit(ball, nx, ny, speed, s);
     }

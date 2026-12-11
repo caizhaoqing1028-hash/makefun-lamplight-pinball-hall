@@ -4,6 +4,7 @@ import { drawBumpers, drawDropTargets, drawStandups, drawSpinners, drawLanes, dr
 import { drawRamps, drawRampShadows } from './drawRamps.js';
 import { drawFlipper, drawBall } from './drawFlippersAndBall.js';
 import { computeLights, drawInserts } from '../lights/insertLightsShowWhatIsLit.js';
+import { giSpots, drawGeneralIllumination, drawFlashers } from '../lights/generalIllumination.js';
 import { withAlpha } from './canvasKit.js';
 
 // Composes one frame of the table: cached base, inserts, parts, flippers, balls, ramps, sparks,
@@ -16,6 +17,7 @@ export function createTableRenderer(theme, layout, art = {}) {
   const fctx = flat.getContext('2d');
   const base = paintPlayfieldBase(layout, theme, art);
   const view = createPerspective();
+  const gi = giSpots(layout);
 
   function drawFlat(session, fx, t, show) {
     const pal = theme.palette;
@@ -23,6 +25,7 @@ export function createTableRenderer(theme, layout, art = {}) {
     fctx.drawImage(base, 0, 0);
     fctx.setTransform(RES, 0, 0, RES, 0, 0);
     theme.paintLive?.(fctx, session, t);
+    drawGeneralIllumination(fctx, gi, pal, session.state.tilted, t);
     const lights = computeLights(session, t);
     drawInserts(fctx, session, pal, lights, t, show);
     drawLanes(fctx, session, pal, t);
@@ -37,6 +40,7 @@ export function createTableRenderer(theme, layout, art = {}) {
     for (const f of session.flippers) drawFlipper(fctx, f, pal);
     drawRamps(fctx, session, lights, t, art.ramps);
     for (const b of session.balls) if (b.state === 'ramp') drawBall(fctx, b, pal);
+    drawFlashers(fctx, pal, show, t);
     fx.draw(fctx);
   }
 
