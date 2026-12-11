@@ -45,6 +45,7 @@ const app = {
   fx: createParticles(), shake: { x: 0, y: 0, power: 0 }, t: 0, frozen: false,
   over: null, show: 0,
 };
+app.canvas3d = renderer3d ? canvas3d : null;
 const views = new Map();
 
 async function viewFor(def, layout) {

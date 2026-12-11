@@ -69,7 +69,8 @@ export async function stageScene(app, name, { openTable, showSelect, params, TAB
         const tipY = fr.y + Math.sin(fr.angle) * fr.len * 0.62;
         free.x = tipX - 4; free.y = tipY - 16; free.vx = -1500; free.vy = -2300; free.state = 'play';
         free.trail = [];
-        for (let k = 6; k >= 1; k--) free.trail.push(free.x + 1500 * k / 900, free.y + 2300 * k / 900);
+        // Its streak shows where it came from: down the right inlane onto the flipper.
+        for (let k = 7; k >= 1; k--) free.trail.push(free.x + 7 * k, free.y - 15 * k);
       }
     }
     // Let the banners reach full size without playing on (a later shot would cover this one).

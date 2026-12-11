@@ -45,6 +45,9 @@ export function createTable3D(renderer, theme, layout, art, width, height) {
 
   let moving = null;
   let attached = null;
+  const previewCamera = new THREE.PerspectiveCamera(36, 0.46, 0.1, 80);
+  previewCamera.position.set(0, 12.5, 6.2);
+  previewCamera.lookAt(0, 0, 0.35);
 
   return {
     stage,
@@ -55,26 +58,45 @@ export function createTable3D(renderer, theme, layout, art, width, height) {
       scene.add(moving.group);
       attached = session;
     },
+    // The menu's look at the table: the same scene through a steeper camera, drawn plainly into the
+    // bottom-left w x h of the canvas, for the menu to copy into its card.
+    preview(session, fx, t, w, h) {
+      this.attach(session);
+      animate(session, texture.paint(session, fx, t, 0), t, 0);
+      previewCamera.aspect = w / h;
+      previewCamera.updateProjectionMatrix();
+      const r = stage.renderer;
+      r.setRenderTarget(null);
+      r.setViewport(0, 0, w, h);
+      r.setScissor(0, 0, w, h);
+      r.setScissorTest(true);
+      r.render(scene, previewCamera);
+      r.setScissorTest(false);
+      r.setViewport(0, 0, stage.width, stage.height);
+    },
     draw(session, fx, t, show) {
       this.attach(session);
-      const lights = texture.paint(session, fx, t, show);
-      moving.update(session, t);
-      decor.update(session, lights, t);
-      for (const cap of model.bumperCaps) {
-        const b = session.shots.bumpers.bumpers.find((x) => x.id === cap.id);
-        cap.mat.emissiveIntensity = 0.35 + (b ? b.flash * 3.2 : 0) + 0.12 * Math.sin(t * 3 + cap.cap.position.x * 9);
-      }
-      for (const r of ramps.lit) {
-        const light = lights.get(`ramp:${r.id}`);
-        const on = light && light.level > 0.5;
-        r.mat.emissive.set(on && light.color ? light.color : r.base);
-        r.mat.emissiveIntensity = on ? 0.4 : 0.1;
-      }
-      for (const fl of flashers) {
-        fl.l.intensity = show > 0 ? 14 * show : 0;
-        fl.dome.material.emissiveIntensity = show > 0 ? 4 : 0.3;
-      }
+      animate(session, texture.paint(session, fx, t, show), t, show);
       stage.render();
     },
   };
+
+  function animate(session, lights, t, show) {
+    moving.update(session, t);
+    decor.update(session, lights, t);
+    for (const cap of model.bumperCaps) {
+      const b = session.shots.bumpers.bumpers.find((x) => x.id === cap.id);
+      cap.mat.emissiveIntensity = 0.35 + (b ? b.flash * 3.2 : 0) + 0.12 * Math.sin(t * 3 + cap.cap.position.x * 9);
+    }
+    for (const r of ramps.lit) {
+      const light = lights.get(`ramp:${r.id}`);
+      const on = light && light.level > 0.5;
+      r.mat.emissive.set(on && light.color ? light.color : r.base);
+      r.mat.emissiveIntensity = on ? 0.4 : 0.1;
+    }
+    for (const fl of flashers) {
+      fl.l.intensity = show > 0 ? 14 * show : 0;
+      fl.dome.material.emissiveIntensity = show > 0 ? 4 : 0.3;
+    }
+  }
 }

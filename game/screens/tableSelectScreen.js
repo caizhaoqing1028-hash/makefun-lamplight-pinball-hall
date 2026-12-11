@@ -13,6 +13,37 @@ const SLOTS = [
 ];
 const still = { x: 0, y: 0 };
 
+// A card in real 3D: the table's own scene drawn through its preview camera on the shared WebGL
+// canvas and copied in. The chosen table is redrawn every frame; the others take turns, one a
+// frame, and show their last picture in between.
+const CARD_H = 600;
+const cache = new Map();
+let turn = 0;
+
+function drawCard3D(ctx, app, p, i, cx, slot, active) {
+  const t3 = p.view.table3d;
+  if (!t3 || !app.canvas3d) return false;
+  const dw = Math.round(500 * slot.nearScale);
+  const dh = slot.bottomY - slot.topY;
+  const w = Math.round((CARD_H * dw) / dh);
+  const key = p.def.id;
+  let card = cache.get(key);
+  if (!card || card.width !== w) {
+    card = Object.assign(document.createElement('canvas'), { width: w, height: CARD_H });
+    card.fresh = false;
+    cache.set(key, card);
+  }
+  if (active || !card.fresh || turn % app.previews.length === i || app.frozen) {
+    t3.preview(p.session, p.fx, app.t, w, CARD_H);
+    const c = card.getContext('2d');
+    c.clearRect(0, 0, w, CARD_H);
+    c.drawImage(app.canvas3d, 0, app.canvas3d.height - CARD_H, w, CARD_H, 0, 0, w, CARD_H);
+    card.fresh = true;
+  }
+  ctx.drawImage(card, cx - dw / 2, slot.topY, dw, dh);
+  return true;
+}
+
 function slotOf(i, sel, n) {
   let d = i - sel;
   if (d > n / 2) d -= n;
@@ -35,6 +66,7 @@ export function drawTableSelect(ctx, app, tables, highScores) {
   label(ctx, app.mode === 'challenge' ? 'SEEDED CHALLENGE' : `CLASSIC GAME · 3 BALLS · TABLE ${sel + 1} OF ${app.previews.length}`, 640, 66, 15, '#d8c7a4', { font: FONT_BODY });
 
   const n = app.previews.length;
+  turn++;
   const order = app.previews.map((p, i) => ({ p, i, d: slotOf(i, sel, n) })).sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
   for (const { p, i, d } of order) {
     const slot = SLOTS[Math.min(2, Math.abs(d))];
@@ -52,7 +84,7 @@ export function drawTableSelect(ctx, app, tables, highScores) {
     ctx.lineWidth = active ? 3 : 1;
     ctx.stroke();
     ctx.restore();
-    p.view.renderer.draw(ctx, p.session, p.fx, t, still, 0, view);
+    if (!drawCard3D(ctx, app, p, i, cx, slot, active)) p.view.renderer.draw(ctx, p.session, p.fx, t, still, 0, view);
     const words = p.def.theme.name.split(' ');
     const color = active ? '#ffffff' : '#cfc2a8';
     if (active) {

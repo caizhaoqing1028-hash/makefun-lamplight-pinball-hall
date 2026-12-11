@@ -67,10 +67,21 @@ export function buildMovingParts(theme, layout, mats, session) {
   const ballMat = new THREE.MeshStandardMaterial({ color: '#eef1f4', metalness: 1, roughness: 0.07 });
   const ballGeo = new THREE.SphereGeometry(12.5 * S, 32, 20);
   const balls = [];
+  // A fast ball leaves a fading streak of light behind it, from the positions the physics recorded.
+  const GHOSTS = 6;
+  const ghostMats = Array.from({ length: GHOSTS }, (_, k) => new THREE.MeshBasicMaterial({
+    color: pal.glow ?? '#ffd27a', transparent: true, opacity: 0.32 * (1 - k / GHOSTS), depthWrite: false, blending: THREE.AdditiveBlending }));
   function ballMesh(i) {
     while (balls.length <= i) {
       const m = new THREE.Mesh(ballGeo, ballMat);
       m.castShadow = true;
+      m.ghosts = ghostMats.map((gm, k) => {
+        const g = new THREE.Mesh(ballGeo, gm);
+        g.scale.setScalar(1 - k * 0.11);
+        g.visible = false;
+        group.add(g);
+        return g;
+      });
       group.add(m);
       balls.push(m);
     }
@@ -142,8 +153,17 @@ export function buildMovingParts(theme, layout, mats, session) {
         m.position.copy(W(b.x, b.y, lift + b.r));
         m.rotation.x += b.vy * 0.0004;
         m.rotation.z -= b.vx * 0.0004;
+        const fast = b.state === 'play' && Math.hypot(b.vx, b.vy) > 900 && b.trail.length >= 4;
+        m.ghosts.forEach((g, k) => {
+          const at = b.trail.length - 2 * (k + 1);
+          g.visible = fast && at >= 0;
+          if (g.visible) g.position.copy(W(b.trail[at], b.trail[at + 1], b.r));
+        });
       }
-      for (; i < balls.length; i++) balls[i].visible = false;
+      for (; i < balls.length; i++) {
+        balls[i].visible = false;
+        for (const g of balls[i].ghosts) g.visible = false;
+      }
       for (const d of drops) {
         const goal = d.tg.down ? -12 : 10;
         d.y += (goal - d.y) * 0.45;
