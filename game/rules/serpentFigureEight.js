@@ -1,5 +1,3 @@
-import { glow } from '../render/canvasKit.js';
-
 // JADE SERPENT TEMPLE's signature: the two ramps are the serpent's head and tail, and they cross.
 // Make them alternately, HEAD then TAIL then HEAD, and the serpent grows a segment each time; each
 // link pays more than the last. Make the same ramp twice, or wait more than eight seconds, and the
@@ -49,7 +47,8 @@ export function createSerpentFigureEight(session, scoring) {
         if (s.timer <= 0) { s.length = 0; s.last = null; }
       }
     },
-    drawPlayfield(ctx, t) {
+    // Drawn with the painter's helpers passed in, so the rules never depend on the renderer.
+    drawPlayfield(ctx, t, { glow }) {
       const s = st.signature;
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
@@ -64,6 +63,11 @@ export function createSerpentFigureEight(session, scoring) {
         if (ramp) glow(ctx, ramp.mouth.a[0] / 2 + ramp.mouth.b[0] / 2, ramp.mouth.a[1] + 20, 40, '#5dffa8', 0.6 + 0.4 * Math.sin(t * 12));
       }
       ctx.restore();
+    },
+    // The screenshot scenes' look at the rule mid-flight: the serpent six segments long.
+    showcase() {
+      Object.assign(st.signature, { length: 6, last: 'L', timer: 6, flash: 0.6 });
+      session.banner('THE SERPENT GROWS', '6 OF 8 · NOW SHOOT THE TAIL', 'gold');
     },
     hud() {
       const s = st.signature;

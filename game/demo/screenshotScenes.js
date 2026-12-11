@@ -48,6 +48,7 @@ export async function stageScene(app, name, { openTable, showSelect, params, TAB
     st.lock.locked = 2; st.lock.lit = true;
     s.rules.lock.startMultiball();
     run(app, secs || 5.5, ai);
+    s.rules.signature?.showcase?.();
     const [r0, r1] = s.layout.ramps;
     st.jackpot.lit = new Set([r0.id, r1.id]);
     st.jackpot.superLit = false;
@@ -80,6 +81,32 @@ export async function stageScene(app, name, { openTable, showSelect, params, TAB
     run(app, 2, ai);
     s.rules.ladder.start();
     run(app, secs || 6, ai);
+  } else if (name === 'mode') {
+    // The table's own rule in full cry: a mission running, the signature rule mid-flight, and on a
+    // table with the ice cave magnet, the ball frozen in it as the avalanche starts.
+    st.ballNumber = 2;
+    st.mission.index = 6; st.mission.done = 6;
+    run(app, 2, ai);
+    s.rules.ladder.start();
+    if (params.get('mb') === '1') {
+      run(app, 1.5, ai);
+      st.lock.locked = 2; st.lock.lit = true;
+      s.rules.lock.startMultiball();
+      for (const b of s.banners) b.t = 99;
+    }
+    run(app, secs || 6, ai);
+    s.rules.signature?.showcase?.();
+    const m = s.magnet;
+    const ball = s.balls.find((b) => b.state === 'play');
+    if (m && ball) {
+      Object.assign(ball, { x: m.x, y: m.y, vx: 0, vy: 0, state: 'held', trail: [] });
+      m.held = ball; m.holdLeft = 1; m.rest = 0;
+      st.signature.timer = 0;
+      s.emit('magnetGrab', { x: m.x, y: m.y, ball });
+      run(app, 0.25, null);
+    }
+    for (const b of s.banners) b.t += 0.32;
+    app.fx.update(0.3);
   } else if (name === 'bonus') {
     st.ballNumber = 3;
     st.mission.index = 9; st.mission.done = 9;

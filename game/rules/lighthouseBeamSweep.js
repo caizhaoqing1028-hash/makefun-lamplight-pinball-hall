@@ -1,5 +1,3 @@
-import { glow } from '../render/canvasKit.js';
-
 // ABYSSAL LIGHTHOUSE's signature: the lamp's beam sweeps back and forth across the table's five
 // big shots. The shot standing in the beam pays triple and lights a letter of B-E-A-M; spell the
 // word and the keeper pays 5,000,000 and doubles the next jackpot. Timing a shot to the sweep is
@@ -56,7 +54,8 @@ export function createBeamSweep(session, scoring) {
       }
     },
     // The beam itself, painted across the playfield from the lighthouse to the lit shot.
-    drawPlayfield(ctx, t) {
+    // Drawn with the painter's helpers passed in, so the rules never depend on the renderer.
+    drawPlayfield(ctx, t, { glow }) {
       const s = st.signature;
       const target = aim[shots[s.at]];
       if (!target) return;
@@ -69,7 +68,7 @@ export function createBeamSweep(session, scoring) {
       ctx.translate(lx, ly);
       ctx.rotate(a);
       const g = ctx.createLinearGradient(0, 0, len, 0);
-      g.addColorStop(0, `rgba(255,236,170,${0.55 + s.flash * 0.4})`);
+      g.addColorStop(0, `rgba(255,236,170,${0.34 + s.flash * 0.36})`);
       g.addColorStop(1, 'rgba(255,236,170,0.05)');
       ctx.fillStyle = g;
       ctx.beginPath();
@@ -82,9 +81,14 @@ export function createBeamSweep(session, scoring) {
       ctx.restore();
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      glow(ctx, tx, ty, 46, '#ffe9a8', 0.7 + 0.3 * Math.sin(t * 10));
+      glow(ctx, tx, ty, 40, '#ffe9a8', 0.55 + 0.25 * Math.sin(t * 10));
       glow(ctx, lx, ly, 30, '#fff4d0', 0.9);
       ctx.restore();
+    },
+    // The screenshot scenes' look at the rule mid-flight: three letters of B-E-A-M lit.
+    showcase() {
+      Object.assign(st.signature, { letters: 3, flash: 0.6 });
+      session.banner('BEAM STRIKE', 'B-E-A LIT · ONE LETTER TO FULL BEAM', 'gold');
     },
     hud() {
       const s = st.signature;

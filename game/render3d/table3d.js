@@ -2,6 +2,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { createStage } from './threeStage.js';
 import { tableMaterials, buildTableModel, buildRamps, W } from './tableModel.js';
 import { buildMovingParts } from './movingParts.js';
+import { buildDecor } from './tableDecor.js';
 import { createPlayfieldTexture } from './playfieldTexture.js';
 import { giSpots } from '../lights/generalIllumination.js';
 
@@ -22,7 +23,8 @@ export function createTable3D(renderer, theme, layout, art, width, height) {
   );
   playfield.rotation.x = -Math.PI / 2;
   playfield.receiveShadow = true;
-  scene.add(playfield, model.group, ramps.group);
+  const decor = buildDecor(theme, layout);
+  scene.add(playfield, model.group, ramps.group, decor.group);
 
   const giColor = theme.palette.gi ?? '#ffcf8a';
   for (const [x, y] of giSpots(layout).filter((_, i) => i % 2 === 0)) {
@@ -57,6 +59,7 @@ export function createTable3D(renderer, theme, layout, art, width, height) {
       this.attach(session);
       const lights = texture.paint(session, fx, t, show);
       moving.update(session, t);
+      decor.update(session, lights, t);
       for (const cap of model.bumperCaps) {
         const b = session.shots.bumpers.bumpers.find((x) => x.id === cap.id);
         cap.mat.emissiveIntensity = 0.35 + (b ? b.flash * 3.2 : 0) + 0.12 * Math.sin(t * 3 + cap.cap.position.x * 9);
@@ -65,10 +68,10 @@ export function createTable3D(renderer, theme, layout, art, width, height) {
         const light = lights.get(`ramp:${r.id}`);
         const on = light && light.level > 0.5;
         r.mat.emissive.set(on && light.color ? light.color : r.base);
-        r.mat.emissiveIntensity = on ? 1.1 : 0.45;
+        r.mat.emissiveIntensity = on ? 0.8 : 0.28;
       }
       for (const fl of flashers) {
-        fl.l.intensity = show > 0 ? 30 * show : 0;
+        fl.l.intensity = show > 0 ? 14 * show : 0;
         fl.dome.material.emissiveIntensity = show > 0 ? 4 : 0.3;
       }
       stage.render();

@@ -1,6 +1,6 @@
 [
-  { "name": "1-cover.jpg", "query": "?shot=cover&seed=3&table=abyssalLighthouse", "wait": 3500 },
-  { "name": "2-mission.jpg", "query": "?shot=mission&seed=4&t=7&table=brassObservatory", "wait": 3500 },
-  { "name": "3-bonus.jpg", "query": "?shot=bonus&seed=6&table=jadeSerpentTemple", "wait": 3500 },
+  { "name": "1-cover.jpg", "query": "?shot=cover&seed=3&t=3.5&table=koiLanternGarden", "wait": 3500 },
+  { "name": "2-avalanche.jpg", "query": "?shot=mode&seed=4&table=auroraGlacier", "wait": 3500 },
+  { "name": "3-serpent.jpg", "query": "?shot=mode&seed=6&mb=1&t=3.5&table=jadeSerpentTemple", "wait": 3500 },
   { "name": "4-tables.jpg", "query": "?shot=select&seed=2", "wait": 4000 }
 ]

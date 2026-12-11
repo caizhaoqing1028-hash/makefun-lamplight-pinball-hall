@@ -1,5 +1,3 @@
-import { glow } from '../render/canvasKit.js';
-
 // KOI LANTERN GARDEN's signature: seven paper lanterns (the L-A-N-T-E-R-N targets) hang round the
 // pond, and every lantern lit turns the whirlpool faster. Light all seven for the LANTERN
 // FESTIVAL: 25 seconds in which every score counts double and the pond spins at full speed.
@@ -57,7 +55,8 @@ export function createKoiLanternFestival(session, scoring) {
       return st.signature.festival > 0 ? 2 : 1;
     },
     // Koi circling the whirlpool, and the lanterns that are lit glowing over their targets.
-    drawPlayfield(ctx, t) {
+    // Drawn with the painter's helpers passed in, so the rules never depend on the renderer.
+    drawPlayfield(ctx, t, { glow }) {
       const s = st.signature;
       if (disc) {
         for (let k = 0; k < 3; k++) {
@@ -86,6 +85,13 @@ export function createKoiLanternFestival(session, scoring) {
         glow(ctx, x, y, on ? 26 : 12, s.festival > 0 ? `hsl(${(t * 120 + y) % 360},90%,60%)` : '#ff5a4a', on ? 0.9 : 0.25);
       }
       ctx.restore();
+    },
+    // The screenshot scenes' look at the rule mid-flight: all seven lanterns lit and the festival on.
+    showcase() {
+      for (const tg of session.shots.standups.targets) tg.lit = true;
+      Object.assign(st.signature, { lit: 7, festival: 19, whirls: 11, flash: 0.8 });
+      spin();
+      session.banner('LANTERN FESTIVAL', 'EVERY SCORE DOUBLED · THE POND SPINS', 'wizard');
     },
     hud() {
       const s = st.signature;

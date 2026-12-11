@@ -1,5 +1,3 @@
-import { glow, label } from '../render/canvasKit.js';
-
 // AURORA GLACIER's signature: the ice cave magnet. When it grabs the ball an AVALANCHE begins: a
 // hurry-up worth 6,000,000 that melts away to 1,000,000 over 20 seconds; shoot the SUMMIT ramp
 // to collect what is left. Orbits light the letters of A-U-R-O-R-A; spell it for the AURORA:
@@ -54,7 +52,8 @@ export function createAvalancheHurryUp(session, scoring) {
     },
     // Northern lights rippling over the head of the table, brighter with every letter lit, and
     // the hurry-up's value counting down at the summit ramp.
-    drawPlayfield(ctx, t) {
+    // Drawn with the painter's helpers passed in, so the rules never depend on the renderer.
+    drawPlayfield(ctx, t, { glow, label }) {
       const s = st.signature;
       const strength = s.aurora > 0 ? 1 : 0.25 + s.letters * 0.1;
       ctx.save();
@@ -76,6 +75,10 @@ export function createAvalancheHurryUp(session, scoring) {
         const ramp = (session.layout.ramps ?? []).find((r) => r.id === summit);
         if (ramp) label(ctx, (s.value / 1e6).toFixed(1) + 'M', (ramp.mouth.a[0] + ramp.mouth.b[0]) / 2, ramp.mouth.a[1] + 34, 13, '#ffffff', { glow: '#ff3a3a', blur: 10 });
       }
+    },
+    // The screenshot scenes' look at the rule mid-flight: an avalanche melting and A-U-R-O-R-A half spelled.
+    showcase() {
+      Object.assign(st.signature, { timer: 13, value: 4250000, letters: 4, flash: 0.6 });
     },
     hud() {
       const s = st.signature;

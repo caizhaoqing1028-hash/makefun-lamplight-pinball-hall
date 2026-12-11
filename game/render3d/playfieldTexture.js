@@ -1,3 +1,4 @@
+import * as canvasKit from '../render/canvasKit.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { RES } from '../render/perspectiveTable.js';
 import { paintPlayfieldBase } from '../render/playfieldBase.js';
@@ -43,7 +44,7 @@ export function createPlayfieldTexture(renderer, theme, layout, art = {}) {
       drawMagnetPlate(ctx, session);
       drawInserts(ctx, session, pal, lights, t, show);
       drawLanes(ctx, session, pal, t);
-      session.rules.signature?.drawPlayfield?.(ctx, t);
+      session.rules.signature?.drawPlayfield?.(ctx, t, canvasKit);
       fx.draw(ctx);
 
       gctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -52,8 +53,12 @@ export function createPlayfieldTexture(renderer, theme, layout, art = {}) {
       gctx.setTransform(RES / 2, 0, 0, RES / 2, 0, 0);
       drawInserts(gctx, session, pal, lights, t, show);
       drawLanes(gctx, session, pal, t);
-      session.rules.signature?.drawPlayfield?.(gctx, t);
+      // Signature art and sparks are already printed on the map; they glow at half strength so a
+      // busy moment lights the table without washing out its artwork.
+      gctx.globalAlpha = 0.5;
+      session.rules.signature?.drawPlayfield?.(gctx, t, canvasKit);
       fx.draw(gctx);
+      gctx.globalAlpha = 1;
       map.needsUpdate = true;
       glow.needsUpdate = true;
       return lights;

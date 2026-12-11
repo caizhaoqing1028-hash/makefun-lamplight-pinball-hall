@@ -1,5 +1,3 @@
-import { glow, label } from '../render/canvasKit.js';
-
 // BRASS OBSERVATORY's signature: the orrery round the mission ladder carries five planets, and
 // each kind of shot winds one of them a step along its orbit (bumpers, the Telescope ramp, the
 // Comet ramp, orbits, the Orrery bank). A planet standing at the top of its orbit is aligned;
@@ -54,7 +52,8 @@ export function createOrreryAlignment(session, scoring) {
     scoreFactor() {
       return st.signature.conjunction > 0 ? 2 : 1;
     },
-    drawPlayfield(ctx, t) {
+    // Drawn with the painter's helpers passed in, so the rules never depend on the renderer.
+    drawPlayfield(ctx, t, { glow, label }) {
       const s = st.signature;
       const [cx, cy] = center;
       ctx.save();
@@ -90,6 +89,11 @@ export function createOrreryAlignment(session, scoring) {
       });
       if (s.conjunction > 0) label(ctx, `2X CONJUNCTION ${Math.ceil(s.conjunction)}`, cx, cy - 92, 10, '#ffe9b0', { glow: '#ffb000' });
       void t;
+    },
+    // The screenshot scenes' look at the rule mid-flight: four planets aligned, the fifth one step away.
+    showcase() {
+      Object.assign(st.signature, { steps: [0, 0, 1, 0, 0], flash: 0.6 });
+      session.banner('PLANET ALIGNED', 'FOUR OF FIVE IN LINE', 'blue');
     },
     hud() {
       const s = st.signature;

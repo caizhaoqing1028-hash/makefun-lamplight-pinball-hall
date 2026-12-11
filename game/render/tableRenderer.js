@@ -5,7 +5,8 @@ import { drawRamps, drawRampShadows } from './drawRamps.js';
 import { drawFlipper, drawBall } from './drawFlippersAndBall.js';
 import { computeLights, drawInserts } from '../lights/insertLightsShowWhatIsLit.js';
 import { giSpots, drawGeneralIllumination, drawFlashers } from '../lights/generalIllumination.js';
-import { withAlpha } from './canvasKit.js';
+import * as canvasKit from './canvasKit.js';
+const { withAlpha } = canvasKit;
 
 // Composes one frame of the table: cached base, inserts, parts, flippers, balls, ramps, sparks,
 // all flat in table units; then warps it through the perspective onto the screen and adds the
@@ -31,7 +32,7 @@ export function createTableRenderer(theme, layout, art = {}) {
     drawMagnetPlate(fctx, session);
     drawInserts(fctx, session, pal, lights, t, show);
     drawLanes(fctx, session, pal, t);
-    session.rules.signature?.drawPlayfield?.(fctx, t);
+    session.rules.signature?.drawPlayfield?.(fctx, t, canvasKit);
     drawDropTargets(fctx, session, pal);
     drawStandups(fctx, session, pal);
     drawSpinners(fctx, session, pal);

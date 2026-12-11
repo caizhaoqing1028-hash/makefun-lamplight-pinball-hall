@@ -4,6 +4,16 @@
   "include": "sharedLowerPlayfield",
   "hardware": {"rail": "#cfe6f5", "railWood": "#1c2a3a", "rubber": "#9ff0ff", "plastic": "#2ab8e0", "bumperBody": "#173a5a", "bumperCap": "#e6fbff", "pocket": "#bfe8ff"},
   "magnet": {"x": 128, "y": 404, "r": 48},
+  "decor": [
+    {"kind": "icicle", "x": 172, "y": 404, "h": 100, "len": 44},
+    {"kind": "icicle", "x": 159, "y": 429, "h": 100, "len": 30},
+    {"kind": "icicle", "x": 128, "y": 440, "h": 100, "len": 52},
+    {"kind": "icicle", "x": 97, "y": 429, "h": 100, "len": 34},
+    {"kind": "icicle", "x": 84, "y": 404, "h": 100, "len": 40},
+    {"kind": "icicle", "x": 97, "y": 379, "h": 100, "len": 28},
+    {"kind": "icicle", "x": 128, "y": 368, "h": 100, "len": 48},
+    {"kind": "icicle", "x": 159, "y": 379, "h": 100, "len": 36}
+  ],
   "walls": [
     {"id": "orbitDeflectorLeft", "pts": [[20, 500], [50, 532]], "r": 4, "mat": "rubber"},
     {"id": "orbitDeflectorRight", "pts": [[444, 500], [416, 532]], "r": 4, "mat": "rubber"},

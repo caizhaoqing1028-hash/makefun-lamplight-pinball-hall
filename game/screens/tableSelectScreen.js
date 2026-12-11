@@ -62,9 +62,12 @@ export function drawTableSelect(ctx, app, tables, highScores) {
       const best = highScores(p.def.id)[0];
       label(ctx, best ? formatScore(best.score) : '', cx, 540, 12, '#bdb3a0', { font: FONT_BODY });
       label(ctx, '▲', cx, 566 + Math.sin(t * 6) * 3, 16, p.def.theme.palette.glow);
-    } else {
+    } else if (Math.abs(d) === 1) {
       label(ctx, words[0], cx, slot.bottomY + 16, slot.font, color, { maxWidth: half * 2 - 6 });
       label(ctx, words.slice(1).join(' '), cx, slot.bottomY + 16 + slot.font * 1.3, slot.font, color, { maxWidth: half * 2 - 6 });
+    } else {
+      label(ctx, words.slice(0, Math.ceil(words.length / 2)).join(' '), cx, slot.bottomY + 14, slot.font, color, { maxWidth: half * 2 - 4 });
+      label(ctx, words.slice(Math.ceil(words.length / 2)).join(' '), cx, slot.bottomY + 25, slot.font, color, { maxWidth: half * 2 - 4 });
     }
   }
 

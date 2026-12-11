@@ -1,5 +1,6 @@
-// Lamplight Pinball Hall, handed in: three original pinball tables (Abyssal Lighthouse, Brass
-// Observatory, Jade Serpent Temple) played in the desktop browser with keyboard and mouse. The game
+// Lamplight Pinball Hall, handed in: five original pinball tables (Abyssal Lighthouse, Brass
+// Observatory, Jade Serpent Temple, Koi Lantern Garden, Aurora Glacier), each with its own signature
+// rule, played in real 3D in the desktop browser with keyboard and mouse. The game
 // is game/, plain static files with no build step and no network request: index.html, its ES
 // modules (physics, flippers, shots, rules, lights, rendering, sound), each table's
 // layout.json and missions.json, and the art rendered from those layouts by art/*.py in Blender.

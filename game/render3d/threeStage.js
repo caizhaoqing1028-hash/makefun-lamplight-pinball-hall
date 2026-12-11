@@ -9,7 +9,7 @@ export function createRenderer(canvas, width, height) {
   renderer.setSize(width, height, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.25;
+  renderer.toneMappingExposure = 0.9;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   return renderer;
@@ -30,8 +30,8 @@ export function createStage(renderer, width, height) {
   scene.environment = pmrem.fromScene(studioRoom(), 0.035).texture;
   scene.environmentIntensity = 0.9;
 
-  scene.add(new THREE.HemisphereLight('#ffe9cc', '#140c06', 0.32));
-  const key = new THREE.DirectionalLight('#fff1de', 2.1);
+  scene.add(new THREE.HemisphereLight('#ffe9cc', '#140c06', 0.25));
+  const key = new THREE.DirectionalLight('#fff1de', 1.6);
   key.position.set(-2.2, 10, 5.5);
   key.target.position.set(0, 0, -0.5);
   key.castShadow = true;

@@ -234,8 +234,8 @@ export function buildRamps(layout, mats) {
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     geo.setIndex(idx);
     geo.computeVertexNormals();
-    const mat = new THREE.MeshPhysicalMaterial({ color: ramp.color, roughness: 0.04, clearcoat: 1, transparent: true, opacity: 0.4,
-      side: THREE.DoubleSide, depthWrite: false, emissive: ramp.color, emissiveIntensity: 0.45, envMapIntensity: 0.8 });
+    const mat = new THREE.MeshPhysicalMaterial({ color: ramp.color, roughness: 0.04, clearcoat: 1, transparent: true, opacity: 0.32,
+      side: THREE.DoubleSide, depthWrite: false, emissive: ramp.color, emissiveIntensity: 0.28, envMapIntensity: 0.7 });
     const mesh = new THREE.Mesh(geo, mat);
     mesh.castShadow = true;
     mesh.renderOrder = 2;

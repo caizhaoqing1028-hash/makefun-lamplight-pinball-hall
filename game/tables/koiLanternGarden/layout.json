@@ -4,6 +4,15 @@
   "include": "sharedLowerPlayfield",
   "hardware": { "rail": "#d8dde6", "railWood": "#3a1418", "rubber": "#fff1e2", "plastic": "#d02a3c", "bumperBody": "#24163e", "bumperCap": "#ffd2e2", "pocket": "#e8c070" },
   "whirlpool": { "x": 233, "y": 392, "r": 40, "spin": 2.6 },
+  "decor": [
+    {"kind": "lantern", "x": 54, "y": 551, "h": 80, "light": "standup:s1"},
+    {"kind": "lantern", "x": 54, "y": 579, "h": 86, "light": "standup:s2"},
+    {"kind": "lantern", "x": 54, "y": 607, "h": 80, "light": "standup:s3"},
+    {"kind": "lantern", "x": 412, "y": 556, "h": 80, "light": "standup:s4"},
+    {"kind": "lantern", "x": 412, "y": 582, "h": 86, "light": "standup:s5"},
+    {"kind": "lantern", "x": 412, "y": 608, "h": 80, "light": "standup:s6"},
+    {"kind": "lantern", "x": 412, "y": 634, "h": 86, "light": "standup:s7"}
+  ],
   "walls": [
     { "id": "orbitDeflectorLeft", "pts": [[20, 500], [50, 532]], "r": 4, "mat": "rubber" },
     { "id": "orbitDeflectorRight", "pts": [[444, 500], [416, 532]], "r": 4, "mat": "rubber" },

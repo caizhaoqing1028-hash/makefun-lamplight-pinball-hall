@@ -4,20 +4,26 @@
 [![rank](https://make.fun/badge/best-pinball-game-20261208-1600/caizhaoqing1028-hash/makefun-lamplight-pinball-hall/rank.svg)](https://make.fun/bounty/best-pinball-game-20261208-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-pinball-game-20261208-1600)
 [![reward](https://make.fun/badge/best-pinball-game-20261208-1600/caizhaoqing1028-hash/makefun-lamplight-pinball-hall/reward.svg)](https://make.fun/bounty/best-pinball-game-20261208-1600?utm_source=github&utm_medium=readme&utm_campaign=best-pinball-game-20261208-1600)
 
-An old pinball hall that lights up at night, with **three original tables** to play in the
-desktop browser with keyboard and mouse: **3 tables · 39 missions · 999 seeded challenges**.
+An old pinball hall that lights up at night, with **five original tables** played in **real 3D** in the
+desktop browser with keyboard and mouse: **5 tables · 65 missions · 5 signature rules · 999 seeded challenges**.
 
-![Abyssal Lighthouse in multiball](screenshots/1-cover.jpg)
+![Koi Lantern Garden: Lantern Festival, three-ball multiball and a super jackpot](screenshots/1-cover.jpg)
 
 ## The tables
 
-| Table | Theme | Signature shots |
-|---|---|---|
-| **Abyssal Lighthouse** | A lighthouse on a storm-black reef; an anglerfish the size of a ship below | Lamp and Tide ramps, the Angler Teeth bank guarding the Diving Bell scoop, the Lens spinner |
-| **Brass Observatory** | A clockwork observatory at midnight; an orrery circles the mission ladder | Telescope ramp up the middle, Comet ramp, the Orrery bank, the Star Dome scoop, the Gear spinner |
-| **Jade Serpent Temple** | A stepped temple in the jungle, carved with a jade serpent | Serpent Head and Serpent Tail ramps that cross, the Mask bank guarding the Jade Altar, the Gong spinner |
+Each table is its own place with its own shots, and each plays by a **signature rule** of its own on
+top of the shared rule sheet. The signature rule is drawn live on the playfield and shown in the HUD.
 
-Every table has its own layout, rule sheet, colours, rendered hardware and backglass.
+| Table | Theme | Signature rule | Shots |
+|---|---|---|---|
+| **Koi Lantern Garden** | A moonlit water garden; the playfield is the pond | **Lantern Festival**: a spinning **whirlpool disc** in the pond sweeps the ball round; each of the seven L-A-N-T-E-R-N lanterns lit spins it faster; light all seven for 25 s of double scoring, and every 12th whirl a koi leaps for 2,000,000 | Moon Bridge and Waterfall ramps, Lily Pad bank, Moon Gate scoop, Wind Chime spinner |
+| **Aurora Glacier** | A glacier under the northern lights | **Avalanche**: an **ice cave magnet** grabs the ball, freezes it, then throws it; the grab starts a 6,000,000 hurry-up that melts away in 20 s, collected at the Summit ramp; orbits spell A-U-R-O-R-A for 30 s of double scoring | Summit and Bobsled ramps, Icicle bank, Snow Lodge scoop, Wind spinner |
+| **Jade Serpent Temple** | A stepped temple in the jungle, carved with a jade serpent | **Serpent Figure-Eight**: alternate the crossing Head and Tail ramps within 8 s to grow the serpent; eight segments wake it for 10,000,000 | Serpent Head and Tail ramps, Mask bank, Jade Altar scoop, Gong spinner |
+| **Abyssal Lighthouse** | A lighthouse on a storm-black reef; an anglerfish below | **Beam Sweep**: the lamp's beam sweeps across five shots; the lit one pays 3X and lights a letter of B-E-A-M | Lamp and Tide ramps, Angler Teeth bank, Diving Bell scoop, Lens spinner |
+| **Brass Observatory** | A clockwork observatory at midnight | **Orrery Alignment**: every shot moves its planet round the orrery; line all five up at the top for the Grand Alignment, 8,000,000 and 30 s of double scoring | Telescope and Comet ramps, Orrery bank, Star Dome scoop, Gear spinner |
+
+Every table has its own layout, rule sheet with 13 missions and a wizard mode, colours, 3D toys
+(paper lanterns over the targets, icicles over the ice cave) and a Blender-rendered backglass.
 
 ## Rules (on every table)
 
@@ -54,6 +60,10 @@ Every table has its own layout, rule sheet, colours, rendered hardware and backg
 
 - `game/` is plain static files with no build step and no network request. Open it with any static
   server (`node serve.ts`, then http://localhost:8080).
+- **3D** (`game/render3d`): three.js r170 (vendored as `game/vendor/three.module.min.js`). The table
+  model is built from the same layout file the physics uses: steel rails, rubber posts, sling plastics,
+  bumpers, clear ramps on supports, flippers and chrome balls with real shadows and reflections. The
+  playfield is a live canvas texture whose inserts glow through an emissive map.
 - **Physics** (`game/physics`, `game/flippers`, `game/ball`): fixed 120 Hz steps, each split into 8
   substeps so a fast ball never passes through a rail. Circles, capsules and segments with restitution
   and Coulomb friction per material. Flippers are tapered capsules turning at 38 rad/s, and the moving
@@ -63,12 +73,12 @@ Every table has its own layout, rule sheet, colours, rendered hardware and backg
   targets, lanes, ramps and inserts. The physics builds the table from it, and **Blender renders the
   table's art from the same file** (`art/renderTable.py`), so what you see is exactly what the ball hits.
 - **Art**: the hardware layer (steel rails, rubber posts, plastics, bumpers and their shadows) and the
-  clear ramps are rendered in Blender from each layout. The three backglass scenes are modelled in
+  clear ramps are rendered in Blender from each layout. The five backglass scenes are modelled in
   `art/renderBackglass.py` from primitives and procedural materials. The playfield paintings, inserts,
   lamps, flippers, balls and effects are drawn live on canvas. Nothing is downloaded.
 - **Sound**: every effect is synthesised with WebAudio.
 - **Tests**: `node tools/physicsSoak.mjs` plays every table for minutes with the attract-mode player
-  and checks that no ball leaves the cabinet or sticks. `tools/angleMap.mjs`, `tools/shotMap.mjs`
+  and checks that no ball leaves the cabinet or sticks (all five tables: no escapes, no stuck balls). `tools/angleMap.mjs`, `tools/shotMap.mjs`
   and `tools/plungeMap.mjs` map which shots each flipper angle and plunger pull can make.
 - **Screenshots**: `node tools/takeShots.mjs` captures the scripted scenes in `shots.json` from the
   running game in headless Chrome.

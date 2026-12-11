@@ -1,6 +1,7 @@
 import { createMissionLadder } from './missionLadder.js';
 import { createMultiballLock } from './multiballLock.js';
 import { createJackpots } from './jackpotAndSuperJackpot.js';
+import { createSignature } from './tableSignatures.js';
 import { createSkillShot } from './skillShot.js';
 import { createRampCombos } from './rampCombos.js';
 import { createPlayfieldMultiplier } from './playfieldMultiplier.js';
@@ -8,7 +9,6 @@ import { createBallSaveAndKickback } from './ballSaveAndKickback.js';
 import { createExtraBall } from './extraBall.js';
 import { createEndOfBallBonus } from './endOfBallBonus.js';
 import { createScoring } from './scoring.js';
-import { createSignature } from './tableSignatures.js';
 
 // The rule sheet of a table: what every switch scores, who gets the scoop when several rules
 // want it, and the flow of a game (serve, play, drain, bonus, next ball, game over).
