@@ -39,6 +39,7 @@ export async function stageScene(app, name, { openTable, showSelect, params, TAB
   app.screen = 'play';
   const s = app.session;
   const st = s.state;
+  s.rules.trophies.enabled = false;   // scripted scenes earn no trophies
   const ai = createAttractPlayer(s, seededRandom(seed + 99), 0.97);
   if (name === 'play') {
     run(app, secs || 8, ai);
@@ -117,6 +118,15 @@ export async function stageScene(app, name, { openTable, showSelect, params, TAB
     }
     for (const b of s.banners) b.t += 0.32;
     app.fx.update(0.3);
+  } else if (name === 'video') {
+    // The video mode six seconds in: the table frozen, the catching game on the big display.
+    st.ballNumber = 2;
+    st.mission.index = 4; st.mission.done = 4;
+    run(app, secs || 5, ai);
+    st.video.lit = true;
+    s.rules.video.scoopClaims();
+    run(app, 6, ai);
+    for (const b of s.banners) b.t = b.life;
   } else if (name === 'bonus') {
     st.ballNumber = 3;
     st.mission.index = 9; st.mission.done = 9;

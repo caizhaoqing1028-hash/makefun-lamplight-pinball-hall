@@ -1,6 +1,8 @@
 import { createPerspective } from '../render/perspectiveTable.js';
 import { label, roundRect, withAlpha, FONT_BODY } from '../render/canvasKit.js';
 import { formatScore } from '../rules/scoring.js';
+import { panel, insert } from '../render/panelKit.js';
+import { TROPHIES, trophiesFor } from '../rules/trophyCase.js';
 
 // The hall's front: the tables on a carousel, each with its own demo game running. The chosen
 // table stands in the middle at full size and its neighbours step back on either side; the
@@ -114,7 +116,7 @@ export function drawTableSelect(ctx, app, tables, highScores) {
     label(ctx, app.challengePreview.name, 640, 640, 20, '#ffffff', { glow: pal.glow, blur: 8 });
     label(ctx, `7 DEALT MISSIONS · BEAT ${formatScore(app.challengePreview.target)}`, 640, 664, 13, '#d8c7a4', { font: FONT_BODY });
   } else {
-    label(ctx, '5 TABLES · 65 MISSIONS · 999 SEEDED CHALLENGES', 640, 645, 16, '#ffffff', { font: FONT_BODY });
+    label(ctx, '5 TABLES · 65 MISSIONS · 60 TROPHIES · 999 CHALLENGES', 640, 645, 16, '#ffffff', { font: FONT_BODY });
   }
   label(ctx, `◀ ▶ ${classic ? 'TABLE' : 'CHALLENGE'}    ▲ ▼ MODE    ENTER PLAY`, 640, 690,
     13, Math.sin(t * 4) > 0 ? '#ffd27a' : '#9c8150', { font: FONT_BODY });
@@ -122,34 +124,57 @@ export function drawTableSelect(ctx, app, tables, highScores) {
   // Backglass of the chosen table.
   chosen.view.backglass.draw(ctx, t, { challenge: app.challengePreview?.name });
 
-  // Mission ladder and high scores of the chosen table.
+  // The chosen table's mission ladder, its trophy case and its high scores, as cards.
   const X = 900;
-  const rbg = ctx.createLinearGradient(X, 0, 1280, 0);
-  rbg.addColorStop(0, pal.bgPanel);
-  rbg.addColorStop(1, pal.bg);
-  ctx.fillStyle = rbg;
-  ctx.fillRect(X, 0, 380, 720);
+  const W = 380;
+  const bgr = ctx.createLinearGradient(X, 0, X, 720);
+  bgr.addColorStop(0, pal.bgPanel);
+  bgr.addColorStop(1, pal.bg);
+  ctx.fillStyle = bgr;
+  ctx.fillRect(X, 0, W, 720);
   ctx.fillStyle = withAlpha(pal.glow, 0.6);
   ctx.fillRect(X, 0, 3, 720);
+  const x0 = X + 12;
+  const iw = W - 24;
   const missions = app.challengePreview ? app.challengePreview.missions : chosen.sheet.missions;
-  label(ctx, app.challengePreview ? 'CHALLENGE LADDER' : 'MISSION LADDER', X + 190, 30, 20, pal.hud, { glow: pal.glow, blur: 8 });
+  const rowH = missions.length > 10 ? 25 : 30;
+  const ladderH = 34 + missions.length * rowH + 30;
+  panel(ctx, x0, 8, iw, ladderH, pal.hud);
+  label(ctx, app.challengePreview ? 'CHALLENGE LADDER' : 'MISSION LADDER', x0 + 12, 22, 13, pal.hud, { align: 'left', font: FONT_BODY });
+  label(ctx, `${missions.length} MISSIONS`, x0 + iw - 12, 22, 11, '#d8cfb8', { align: 'right', font: FONT_BODY });
   missions.forEach((m, i) => {
-    const y = 62 + i * 31;
-    ctx.fillStyle = i % 2 ? 'rgba(255,255,255,0.04)' : 'rgba(255,255,255,0.08)';
-    ctx.fillRect(X + 14, y - 13, 352, 27);
-    label(ctx, String(i + 1).padStart(2, '0'), X + 30, y, 14, pal.hud2, { font: FONT_BODY });
-    label(ctx, m.name, X + 52, y - 3, 14, '#ffffff', { align: 'left', font: FONT_BODY, maxWidth: 200 });
-    label(ctx, m.desc, X + 52, y + 9, 9.5, '#bcb3a2', { align: 'left', font: FONT_BODY, maxWidth: 210 });
-    label(ctx, `${(m.award / 1e6).toFixed(2)}M`, X + 356, y, 13, '#ffe14d', { align: 'right', font: FONT_BODY });
+    const y = 46 + i * rowH;
+    ctx.fillStyle = i % 2 ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.07)';
+    ctx.fillRect(x0 + 8, y - rowH / 2 + 1, iw - 16, rowH - 2);
+    label(ctx, String(i + 1).padStart(2, '0'), x0 + 22, y, 12, pal.hud2, { font: FONT_BODY });
+    label(ctx, m.name, x0 + 40, y - 5, 12.5, '#ffffff', { align: 'left', font: FONT_BODY, maxWidth: 210 });
+    label(ctx, m.desc, x0 + 40, y + 6, 8.5, '#bcb3a2', { align: 'left', font: FONT_BODY, maxWidth: 220 });
+    label(ctx, `${(m.award / 1e6).toFixed(2)}M`, x0 + iw - 12, y, 12, '#ffe14d', { align: 'right', font: FONT_BODY });
   });
   const wiz = chosen.sheet.wizard;
-  const wy = 62 + missions.length * 31 + 6;
-  label(ctx, wiz.name, X + 190, wy, 15, '#e2b6ff', { glow: '#9b4dff', blur: 8, maxWidth: 340 });
+  label(ctx, wiz.name, x0 + iw / 2, 8 + ladderH - 16, 13, '#e2b6ff', { glow: '#9b4dff', blur: 8, font: FONT_BODY, maxWidth: iw - 24 });
+
+  // The trophy case: twelve badges, lit for the ones this browser has earned on the table.
+  let y = 8 + ladderH + 8;
+  const earned = trophiesFor(chosen.def.id);
+  const won = TROPHIES.filter((tr) => earned[tr.id]).length;
+  panel(ctx, x0, y, iw, 104, pal.hud2);
+  label(ctx, 'TROPHY CASE', x0 + 12, y + 14, 13, pal.hud2, { align: 'left', font: FONT_BODY });
+  label(ctx, `${won} / ${TROPHIES.length}`, x0 + iw - 12, y + 14, 12, won ? '#ffe9b0' : '#9a9a9a', { align: 'right', font: FONT_BODY });
+  TROPHIES.forEach((tr, i) => {
+    const bx = x0 + 32 + (i % 6) * ((iw - 64) / 5);
+    const by = y + 44 + Math.floor(i / 6) * 36;
+    insert(ctx, bx, by, 14, tr.badge, !!earned[tr.id], '#ffcc4a');
+  });
+
+  // High scores.
+  y += 112;
   const top = highScores(chosen.def.id);
-  label(ctx, 'HIGH SCORES', X + 190, 520 + (missions.length < 13 ? -100 : 0) + 0, 17, pal.hud, { font: FONT_BODY });
+  panel(ctx, x0, y, iw, 712 - y, pal.hud);
+  label(ctx, 'HIGH SCORES', x0 + 12, y + 14, 13, pal.hud, { align: 'left', font: FONT_BODY });
   top.slice(0, 5).forEach((h, i) => {
-    const y = 548 + i * 27 + (missions.length < 13 ? -100 : 0);
-    label(ctx, `${i + 1}. ${h.name}`, X + 40, y, 15, i === 0 ? '#ffe14d' : '#ffffff', { align: 'left', font: FONT_BODY });
-    label(ctx, formatScore(h.score), X + 346, y, 15, i === 0 ? '#ffe14d' : '#ffffff', { align: 'right', font: FONT_BODY });
+    const ry = y + 38 + i * Math.min(24, (712 - y - 46) / 5);
+    label(ctx, `${i + 1}. ${h.name}`, x0 + 24, ry, 13.5, i === 0 ? '#ffe14d' : '#ffffff', { align: 'left', font: FONT_BODY });
+    label(ctx, formatScore(h.score), x0 + iw - 16, ry, 13.5, i === 0 ? '#ffe14d' : '#ffffff', { align: 'right', font: FONT_BODY });
   });
 }

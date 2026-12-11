@@ -103,6 +103,11 @@ export function createSynth() {
     magnetThrow: () => { noise(0.2, 0.3, 1400, 0.8); tone(520, 0.22, 'triangle', 0.12, 140); },
     magnaCatch: () => { tone(70, 0.5, 'sawtooth', 0.12, 140); tone(2200, 0.12, 'square', 0.05, 900); },
     magnaFling: () => { noise(0.18, 0.32, 1600, 0.8); tone(300, 0.2, 'triangle', 0.14, 900); },
+    videoStart: () => chord(330, [0, 7, 12, 19, 24], 0.18, 'square', 0.1, 0.07),
+    videoCatch: () => tone(1320, 0.07, 'square', 0.09, 1760),
+    videoHit: () => tone(160, 0.18, 'sawtooth', 0.12, 80),
+    videoEnd: () => chord(523, [0, 4, 7, 12], 0.3, 'square', 0.1, 0.06),
+    trophy: () => chord(659, [0, 4, 7, 12, 16, 19], 0.35, 'triangle', 0.12, 0.06),
   };
 
   return {

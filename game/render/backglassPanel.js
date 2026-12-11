@@ -42,7 +42,7 @@ export function createBackglass(theme, image) {
       ctx.lineWidth = 2;
       ctx.stroke();
       label(ctx, info?.plaque ?? HALL_COUNT, PW / 2, H - 56, 21, '#fff2d0', { glow: theme.palette.glow, blur: 8, maxWidth: PW - 44 });
-      label(ctx, '999 SEEDED CHALLENGES', PW / 2, H - 31, 17, theme.palette.hud2 ?? '#9fe8ff', { maxWidth: PW - 44 });
+      label(ctx, '60 TROPHIES · 999 CHALLENGES', PW / 2, H - 31, 17, theme.palette.hud2 ?? '#9fe8ff', { maxWidth: PW - 44 });
       if (info?.challenge) label(ctx, info.challenge, PW / 2, H - 98, 15, '#ffffff', { glow: '#000', blur: 6 });
       // Frame.
       ctx.strokeStyle = theme.palette.glow;

@@ -24,6 +24,15 @@ export function createAttractPlayer(session, rng, skill = 0.85) {
           pullFor = 0.2 + rng() * 0.75;   // a soft plunge for the skill shot, a hard one for the orbit
         }
       }
+      // In video mode it steers the catcher under the lowest treasure and away from hazards.
+      const v = session.state.video;
+      if (v?.active) {
+        const good = v.items.filter((it) => it.good && it.y < 32).sort((a, b) => b.y - a.y)[0];
+        const target = good ? good.x : 64;
+        session.setFlipper('L', target < v.catcherX - 3 && rng() < skill + 0.05);
+        session.setFlipper('R', target > v.catcherX + 3 && rng() < skill + 0.05);
+        return;
+      }
       // The magna-save: hold it while a ball falls into the right outlane, let go once it is caught.
       const mg = session.magnaSave;
       if (mg) {

@@ -33,12 +33,14 @@ export function createDotMatrix(color = '#ff9a2e') {
   src.height = ROWS;
   const sctx = src.getContext('2d', { willReadFrequently: true });
   return {
-    draw(ctx, x, y, dot, lines) {
+    // lines: text to show; painter, when given, draws its own picture into the 128 x 36 canvas.
+    draw(ctx, x, y, dot, lines, painter = null) {
       sctx.fillStyle = '#000';
       sctx.fillRect(0, 0, COLS, ROWS);
       sctx.fillStyle = '#fff';
       sctx.textAlign = 'center';
       sctx.textBaseline = 'middle';
+      if (painter) painter(sctx);
       for (const l of lines) {
         sctx.font = `bold ${l.size}px ${l.font ?? FONT_DIGITS}`;
         let w = sctx.measureText(l.text).width;

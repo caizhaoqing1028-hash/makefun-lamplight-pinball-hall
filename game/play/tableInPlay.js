@@ -21,11 +21,11 @@ import { TUNING } from '../feel/tableTuning.js';
 // One table being played: it builds the solids and switches from the table's layout, runs the
 // fixed-step physics (every step split into substeps), routes every switch to the rule sheet and
 // keeps the banners the screen shows. Everything the renderer and HUD draw is read from here.
-export function createTableInPlay({ layout, sheet, rng, tableName, ballsPerGame = TUNING.BALLS_PER_GAME }) {
+export function createTableInPlay({ layout, sheet, rng, tableName, ballsPerGame = TUNING.BALLS_PER_GAME, demo = false }) {
   const listeners = [];
   const anyListeners = [];
   const session = {
-    layout, rng, tableName, sheet,
+    layout, rng, tableName, sheet, demo,
     state: { score: 0 },
     balls: [],
     banners: [],
@@ -145,6 +145,11 @@ export function createTableInPlay({ layout, sheet, rng, tableName, ballsPerGame 
   }
 
   session.step = function step(dt) {
+    // While the video mode runs on the display the table stands still, the ball held in the scoop.
+    if (session.state.video?.active) {
+      session.rules.video.tick(Math.min(dt, 0.1));
+      return;
+    }
     acc += Math.min(dt, 0.1);
     while (acc >= TUNING.STEP) {
       acc -= TUNING.STEP;
@@ -155,6 +160,10 @@ export function createTableInPlay({ layout, sheet, rng, tableName, ballsPerGame 
     session.shots.magnaSave?.setButton(down);
   };
   session.setFlipper = function setFlipper(side, down) {
+    if (session.state.video?.active) {
+      session.rules.video.steer(side, down);
+      return;
+    }
     for (const f of session.flippers) {
       if (f.side !== side) continue;
       const was = f.pressed;

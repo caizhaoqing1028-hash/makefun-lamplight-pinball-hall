@@ -1,4 +1,5 @@
 import { createMissionLadder } from './missionLadder.js';
+import { createVideoMode } from '../modes/dotMatrixVideoMode.js';
 import { createMultiballLock } from './multiballLock.js';
 import { createJackpots } from './jackpotAndSuperJackpot.js';
 import { createSignature } from './tableSignatures.js';
@@ -9,6 +10,7 @@ import { createBallSaveAndKickback } from './ballSaveAndKickback.js';
 import { createExtraBall } from './extraBall.js';
 import { createAddABall } from './addABall.js';
 import { createMysteryAward } from './mysteryAward.js';
+import { createTrophyCase } from './trophyCase.js';
 import { createEndOfBallBonus } from './endOfBallBonus.js';
 import { createScoring } from './scoring.js';
 
@@ -33,10 +35,13 @@ export function createTableRules(session, sheet) {
   const extra = createExtraBall(session, scoring);
   const addBall = createAddABall(session, scoring);
   const mystery = createMysteryAward(session, scoring);
+  const video = createVideoMode(session, scoring, sheet.video);
   const bonus = createEndOfBallBonus(session);
   const signature = createSignature(session, scoring, sheet.signature);
-  const listeners = [skill, ladder, lock, jackpots, combos, multiplier, save, extra, addBall, mystery, bonus];
+  const listeners = [skill, ladder, lock, jackpots, combos, multiplier, save, extra, addBall, mystery, video, bonus];
   if (signature) listeners.push(signature);
+  const trophies = createTrophyCase(session, session.layout.id);
+  listeners.push(trophies);
 
   st.ballNumber = 1;
   st.ballsTotal = session.ballsPerGame;
@@ -74,6 +79,7 @@ export function createTableRules(session, sheet) {
     if (jackpots.scoopClaims()) return 1.0;
     if (addBall.scoopClaims()) return 0.9;
     if (extra.scoopClaims()) return 0.8;
+    if (video.scoopClaims()) return 0.75;
     if (mystery.scoopClaims()) return 0.7;
     if (ladder.readyToStart()) { ladder.start(); return 0.6; }
     scoring.add(st.scoopValue, p.x, p.y, 'SCOOP');
@@ -106,7 +112,7 @@ export function createTableRules(session, sheet) {
   }
 
   return {
-    scoring, ladder, lock, jackpots, combos, multiplier, skill, save, extra, bonus, signature,
+    scoring, ladder, lock, jackpots, combos, multiplier, skill, save, extra, bonus, signature, video, trophies,
     start() {
       session.trough.serve();
       skill.arm();

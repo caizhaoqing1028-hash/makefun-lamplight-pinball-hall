@@ -6,6 +6,7 @@ import { dealChallenge, dealChallengeSheet } from './rules/seededChallenges.js';
 import { createTableRenderer } from './render/tableRenderer.js';
 import { createBackglass } from './render/backglassPanel.js';
 import { createHud } from './render/hudPanel.js';
+import { createVideoOverlay } from './render/videoModeScreen.js';
 import { drawBigBanner } from './render/bigBanners.js';
 import { drawBonusTally } from './render/bonusTally.js';
 import { createParticles } from './render/particlesAndPopups.js';
@@ -64,6 +65,7 @@ async function viewFor(def, layout) {
       renderer: createTableRenderer(def.theme, layout, images ?? {}),
       backglass: createBackglass(def.theme, images?.backglass),
       hud: createHud(def.theme),
+      video: createVideoOverlay(def.theme),
     });
   }
   return views.get(def.id);
@@ -74,7 +76,7 @@ async function buildTable(index, { demo = false, challenge = null, seed = 1 } = 
   const { layout, sheet } = await loadTable(def.id);
   const playSheet = challenge ? dealChallengeSheet(challenge, sheet) : sheet;
   const rng = seededRandom(seed);
-  const session = createTableInPlay({ layout, sheet: playSheet, rng, tableName: def.theme.name });
+  const session = createTableInPlay({ layout, sheet: playSheet, rng, tableName: def.theme.name, demo });
   const view = await viewFor(def, layout);
   const fx = createParticles();
   session.on('*', (p, name) => react(name, p, def.theme.palette, demo ? null : fx, demo));
@@ -267,7 +269,8 @@ function draw() {
     v.backglass.draw(ctx, app.t, { challenge: app.challenge?.name });
     v.hud.draw(ctx, s, app.t, extra);
   }
-  if (s.state.bonus) drawBonusTally(ctx, s, app.def.theme.palette, () => synth.play('bonusTick'));
+  if (s.state.video?.active) v.video.draw(ctx, s.state.video, 640, in3d ? 330 : 300);
+  else if (s.state.bonus) drawBonusTally(ctx, s, app.def.theme.palette, () => synth.play('bonusTick'));
   // In 3D the banner sits low, over the mission ladder, leaving the targets and shots above it in view.
   else drawBigBanner(ctx, s, 640, in3d ? 482 : 300, in3d ? 0.88 : 1);
   if (app.screen === 'over') drawGameOver(ctx, app.over, app.def.theme, app.t);
