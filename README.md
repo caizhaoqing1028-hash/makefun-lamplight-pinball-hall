@@ -29,16 +29,25 @@ Every table has its own layout, rule sheet with 13 missions and a wizard mode, c
 
 - **Skill shot**: the lit top lane walks while the ball waits; pull the plunger into the gold
   SKILL band of the gauge (soft = right lane, harder = left) to drop into it. 1,000,000 and more for
-  each one in a row.
+  each one in a row. **Super skill shot**: hold the left flipper as you launch, then catch the ball and
+  make the first ramp within five seconds for 3,000,000.
 - **Mission ladder**: 13 missions a table. Shoot the scoop to start the next one, then make its shot
   the number of times it asks before the timer runs out. Every fourth mission lights an extra ball;
   clearing the ladder starts the table's **wizard mode**.
 - **Lock and multiball**: clear the table's drop bank to light LOCK at the lock ramp; the third locked
   ball starts a three-ball multiball with a ball saver.
 - **Jackpots**: in multiball every ramp is lit for the jackpot; collect them all to light the
-  **super jackpot** (four jackpots) at the scoop.
+  **super jackpot** (four jackpots) at the scoop. **Add-a-ball**: the scoop adds a ball during
+  multiball (relit by every second jackpot), up to four balls at once.
+- **Mystery award**: every 40 spins of the spinner light MYSTERY at the scoop: double scoring, lock
+  lit, ball save, big points, bonus X, kickback, a magna-save charge or, rarely, extra ball.
+- **Magna-save**: hold N (or the middle mouse button) as a ball drops into the right outlane and a
+  magnet catches it; let go to fling it back into play. Each catch spends a charge; completing the top
+  lanes earns one back (three at most).
 - **Playfield multiplier**: every two orbits raise it, up to 5X, for 30 seconds.
-- **Combos**: ramps and orbits made within 3.6 seconds chain combos that pay more each link.
+- **Combos**: ramps and orbits made within 3.6 seconds chain combos that pay more each link, and
+  every table names its own (Koi Lantern Garden: Twin Currents, Moonlight Triple, Koi Climb, Dragon
+  Gate Leap, Thousand Lanterns).
 - **Ball save, kickback, extra ball, bonus**: a ball saver on every new ball and multiball, a left
   outlane kickback relit by the lanes and targets, and an end-of-ball bonus multiplied by the top lanes.
 - **Nudge and tilt**: shove the cabinet with Q, P or Up; overdo it and the DANGER warnings end in TILT.
@@ -54,6 +63,7 @@ Every table has its own layout, rule sheet with 13 missions and a wizard mode, c
 | Right flipper | M, Right Shift, Right arrow or right mouse button |
 | Plunger | hold Space, Enter or Down, release to fire |
 | Nudge | Q (left), P (right), Up (forward) |
+| Magna-save | hold N or the middle mouse button |
 | Menu | Left/Right choose a table or challenge, Up/Down switch mode, Enter play, Esc back |
 
 ## How it is built

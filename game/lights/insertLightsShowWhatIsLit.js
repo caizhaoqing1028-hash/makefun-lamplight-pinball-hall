@@ -27,7 +27,7 @@ export function computeLights(session, t) {
     if (wants('orbit', id)) set(gate.id, blink(2), null);
     else set(gate.id, st.mult.progress > 0 ? blink(1.2) : (st.multiplier > 1 ? 0.6 : 0), '#ffd23f');
   }
-  const scoopWanted = (st.multiball && (st.jackpot.superLit || st.addBall?.lit)) || st.eb.lit || session.rules.ladder.readyToStart();
+  const scoopWanted = (st.multiball && (st.jackpot.superLit || st.addBall?.lit)) || st.eb.lit || st.mystery?.lit || session.rules.ladder.readyToStart();
   set('scoop', scoopWanted ? blink(st.jackpot.superLit ? 5 : 2) : 0, st.jackpot.superLit ? '#ff5ad8' : (st.eb.lit ? '#ff9a2e' : null));
   for (let i = 1; i <= 3; i++) set(`lock:${i}`, st.lock.locked >= i ? 1 : (st.lock.lit && st.lock.locked + 1 === i ? blink(2.5) : 0), '#59a8ff');
   set('lockLit', st.lock.lit ? blink(2.5) : 0, '#59a8ff');

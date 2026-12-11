@@ -61,7 +61,8 @@ export async function stageScene(app, name, { openTable, showSelect, params, TAB
     st.jackpot.superLit = false;
     s.emit('ramp', { id: r0.id, name: r0.name, x: r0.path.at(-1)[0], y: r0.path.at(-1)[1], ball: s.balls[0] });
     s.emit('ramp', { id: r1.id, name: r1.name, x: r1.path.at(-1)[0], y: r1.path.at(-1)[1], ball: s.balls[0] });
-    st.combo.count = 4; st.combo.timer = 3;
+    st.combo.count = 4; st.combo.timer = 3; st.combo.best = Math.max(st.combo.best, 4);
+    if (st.mystery) st.mystery.spins = 31;
     const scoop = s.layout.scoops[0];
     s.emit('scoop', { id: scoop.id, x: scoop.x, y: scoop.y, ball: s.balls[0] });
     // The right flipper caught mid-snap on a ball, as the shot is played.

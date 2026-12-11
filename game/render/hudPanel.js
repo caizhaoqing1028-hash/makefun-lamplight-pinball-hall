@@ -107,27 +107,31 @@ export function createHud(theme) {
 
       // Every goal on the table, with a lamp: lit, flashing when it is ready, dark when it is not.
       y += 106;
-      panel(ctx, x0, y, iw, 172, pal.hud);
+      panel(ctx, x0, y, iw, 214, pal.hud);
       label(ctx, 'TABLE GOALS', x0 + 12, y + 13, 12, pal.hud, { align: 'left', font: FONT_BODY });
       const best = extra.best?.[0];
       if (best) label(ctx, `HIGH ${best.name} ${shortScore(best.score)}`, x0 + iw - 12, y + 13, 11, '#ffe9b0', { align: 'right', font: FONT_BODY });
       const balls = session.ballsInPlay();
       const goals = [
-        ['SKILL SHOT', st.skill.armed ? 'LIT · PLUNGE INTO THE LANE' : st.skill.streak ? `STREAK ${st.skill.streak}` : 'ON EVERY LAUNCH',
-          st.skill.armed ? 'blink' : st.skill.streak ? 'on' : 'off'],
+        ['SKILL SHOT', st.skill.superWindow > 0 ? `SUPER · SHOOT THE RAMP ${Math.ceil(st.skill.superWindow)}s` : st.skill.armed ? 'LIT · HOLD LEFT FOR SUPER' : st.skill.streak || st.skill.supers ? `STREAK ${st.skill.streak}${st.skill.supers ? ` · ${st.skill.supers} SUPER` : ''}` : 'ON EVERY LAUNCH',
+          st.skill.armed || st.skill.superWindow > 0 ? 'blink' : st.skill.streak || st.skill.supers ? 'on' : 'off'],
         ['MULTIBALL', st.multiball ? (st.addBall?.lit ? `${balls} BALLS · ADD-A-BALL LIT` : `${balls} BALLS · JACKPOT ${shortScore(st.jackpot.value * st.multiplier)}`) : st.lock.lit ? `LOCK LIT · ${st.lock.locked}/3 LOCKED` : `${st.lock.locked}/3 LOCKED`,
           st.multiball ? 'on' : st.lock.lit ? 'blink' : st.lock.locked ? 'half' : 'off'],
         ['SUPER JACKPOT', st.jackpot.superLit ? 'LIT AT THE SCOOP!' : `${st.jackpot.collected} JACKPOTS · ${st.jackpot.supers} SUPER`,
           st.jackpot.superLit ? 'blink' : st.jackpot.supers ? 'on' : st.jackpot.collected ? 'half' : 'off'],
+        ['MYSTERY AWARD', st.mystery?.double > 0 ? `DOUBLE SCORING · ${Math.ceil(st.mystery.double)}s` : st.mystery?.lit ? 'LIT AT THE SCOOP' : `${40 - (st.mystery?.spins ?? 0)} SPINS TO LIGHT`,
+          st.mystery?.lit || st.mystery?.double > 0 ? 'blink' : st.mystery?.awards ? 'on' : 'off'],
         ['MAGNA SAVE', session.magnaSave?.held ? 'BALL CAUGHT · LET GO' : `${st.magna?.charges ?? 0}/${st.magna?.max ?? 3} CHARGES · HOLD N`,
           session.magnaSave?.held ? 'blink' : (st.magna?.charges ?? 0) > 0 ? 'on' : 'off'],
+        ['COMBO RECORD', st.combo.best >= 2 ? `BEST x${st.combo.best}${comboName(session, st.combo.best) ? ' · ' + comboName(session, st.combo.best) : ''}` : 'CHAIN RAMPS AND ORBITS',
+          st.combo.best >= 2 ? 'on' : 'off'],
         ['EXTRA BALL', st.eb.lit ? 'LIT AT THE SCOOP' : st.extraBalls ? `${st.extraBalls} EARNED` : 'EVERY 4TH MISSION',
           st.eb.lit ? 'blink' : st.extraBalls ? 'on' : 'off'],
         ['WIZARD MODE', st.mission.wizard > 0 ? `RUNNING · ${Math.ceil(st.mission.wizard)}s` : `${st.mission.total - st.mission.index} MISSIONS TO GO`,
           st.mission.wizard > 0 ? 'blink' : 'off'],
       ];
       goals.forEach(([name, status, state], i) => {
-        const gy = y + 36 + i * 22.5;
+        const gy = y + 34 + i * 22.4;
         lamp(ctx, x0 + 18, gy, 6, state, pal.hud2, blink);
         label(ctx, name, x0 + 32, gy, 12.5, state === 'off' ? '#b8b8b8' : '#ffffff', { align: 'left', font: FONT_BODY });
         label(ctx, status, x0 + iw - 12, gy, 11, state === 'off' ? '#8c8c8c' : state === 'blink' ? (blink ? '#ffe14d' : '#ffffff') : pal.hud2,
@@ -135,10 +139,10 @@ export function createHud(theme) {
       });
 
       // The table's signature rule, its letters lit like inserts; a seeded challenge shows its target.
-      y += 178;
+      y += 220;
       const sig = session.rules.signature?.hud?.();
       if (sig && !extra.challenge) {
-        panel(ctx, x0, y, iw, 84, pal.hud2);
+        panel(ctx, x0, y, iw, 78, pal.hud2);
         label(ctx, sig.title, x0 + 12, y + 13, 12, pal.hud2, { align: 'left', font: FONT_BODY });
         const letters = sig.letters.split('');
         const step = Math.min(38, (iw - 24) / letters.length);
@@ -146,11 +150,11 @@ export function createHud(theme) {
         const lx0 = x0 + iw / 2 - (step * letters.length) / 2 + step / 2;
         letters.forEach((ch, i) => {
           const on = i < sig.lit || (sig.dots && sig.dots[i]);
-          insert(ctx, lx0 + i * step, y + 41, r, ch, on, pal.hud2);
+          insert(ctx, lx0 + i * step, y + 39, r, ch, on, pal.hud2);
         });
-        label(ctx, sig.line, x0 + iw / 2, y + 70, 12, '#e8e0c8', { font: FONT_BODY, maxWidth: iw - 24 });
+        label(ctx, sig.line, x0 + iw / 2, y + 66, 12, '#e8e0c8', { font: FONT_BODY, maxWidth: iw - 24 });
       } else {
-        panel(ctx, x0, y, iw, 84, pal.hud);
+        panel(ctx, x0, y, iw, 78, pal.hud);
         label(ctx, extra.challenge ? 'SEEDED CHALLENGE' : 'HIGH SCORE', x0 + 12, y + 13, 12, pal.hud, { align: 'left', font: FONT_BODY });
         if (extra.challenge) {
           label(ctx, extra.challenge, x0 + 12, y + 42, 16, '#ffffff', { align: 'left', font: FONT_BODY, maxWidth: iw - 24 });
@@ -161,7 +165,7 @@ export function createHud(theme) {
       }
 
       // Feel: combo, ball save, kickback and the tilt warnings.
-      y += 90;
+      y += 84;
       const fw = (iw - 18) / 4;
       const feel = [
         ['COMBO', st.combo.count > 1 ? `x${st.combo.count}` : '-', st.combo.count > 1 ? '#ffe14d' : '#777', st.combo.timer > 0 ? st.combo.timer / 3.6 : null],
@@ -171,22 +175,21 @@ export function createHud(theme) {
       ];
       feel.forEach(([name, value, color, frac], i) => {
         const fx = x0 + i * (fw + 6);
-        panel(ctx, fx, y, fw, 58, pal.hud);
+        panel(ctx, fx, y, fw, 54, pal.hud);
         label(ctx, name, fx + fw / 2, y + 12, 9.5, pal.hud, { font: FONT_BODY, maxWidth: fw - 6 });
         if (name === 'TILT') {
-          for (let k = 0; k < 3; k++) lamp(ctx, fx + fw / 2 - 14 + k * 14, y + 33, 5, st.tilted ? 'red' : k < st.tilt.warnings ? 'amber' : 'off', '#ffae3b', blink);
-          bar(ctx, fx + 8, y + 48, fw - 16, 3, st.tilt.meter / 2.5, st.tilt.meter > 1.8 ? '#ff3b3b' : '#ffae3b');
+          for (let k = 0; k < 3; k++) lamp(ctx, fx + fw / 2 - 14 + k * 14, y + 31, 5, st.tilted ? 'red' : k < st.tilt.warnings ? 'amber' : 'off', '#ffae3b', blink);
+          bar(ctx, fx + 8, y + 45, fw - 16, 3, st.tilt.meter / 2.5, st.tilt.meter > 1.8 ? '#ff3b3b' : '#ffae3b');
         } else {
-          label(ctx, value, fx + fw / 2, y + 34, 18, color, { font: FONT_BODY });
-          if (frac !== null) bar(ctx, fx + 8, y + 48, fw - 16, 3, frac, color);
+          label(ctx, value, fx + fw / 2, y + 32, 18, color, { font: FONT_BODY });
+          if (frac !== null) bar(ctx, fx + 8, y + 45, fw - 16, 3, frac, color);
         }
       });
 
       // Controls, as keycaps: keyboard and mouse.
-      y += 66;
+      y += 60;
       const rows = [
-        [[['Z'], ['←']], 'LEFT FLIPPER', [['M'], ['→']], 'RIGHT FLIPPER'],
-        [[['L-CLICK']], 'LEFT', [['R-CLICK']], 'RIGHT'],
+        [[['Z'], ['←'], ['L-CLICK']], 'LEFT', [['M'], ['→'], ['R-CLICK']], 'RIGHT'],
         [[['SPACE']], 'PLUNGER', [['Q'], ['P'], ['↑']], 'NUDGE'],
         [[['N']], 'MAGNA SAVE', [['ESC'], ['H']], 'MENU · SCORES'],
       ];
@@ -292,6 +295,11 @@ function keys(ctx, x, y, caps) {
     x += w + 3;
   }
   return x;
+}
+
+function comboName(session, count) {
+  const names = session.sheet.comboNames ?? [];
+  return names[Math.min(names.length, count - 1) - 1] ?? '';
 }
 
 function shortScore(n) {

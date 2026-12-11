@@ -8,6 +8,7 @@ import { createPlayfieldMultiplier } from './playfieldMultiplier.js';
 import { createBallSaveAndKickback } from './ballSaveAndKickback.js';
 import { createExtraBall } from './extraBall.js';
 import { createAddABall } from './addABall.js';
+import { createMysteryAward } from './mysteryAward.js';
 import { createEndOfBallBonus } from './endOfBallBonus.js';
 import { createScoring } from './scoring.js';
 
@@ -31,9 +32,10 @@ export function createTableRules(session, sheet) {
   const save = createBallSaveAndKickback(session, session.saveSeconds);
   const extra = createExtraBall(session, scoring);
   const addBall = createAddABall(session, scoring);
+  const mystery = createMysteryAward(session, scoring);
   const bonus = createEndOfBallBonus(session);
   const signature = createSignature(session, scoring, sheet.signature);
-  const listeners = [skill, ladder, lock, jackpots, combos, multiplier, save, extra, addBall, bonus];
+  const listeners = [skill, ladder, lock, jackpots, combos, multiplier, save, extra, addBall, mystery, bonus];
   if (signature) listeners.push(signature);
 
   st.ballNumber = 1;
@@ -72,6 +74,7 @@ export function createTableRules(session, sheet) {
     if (jackpots.scoopClaims()) return 1.0;
     if (addBall.scoopClaims()) return 0.9;
     if (extra.scoopClaims()) return 0.8;
+    if (mystery.scoopClaims()) return 0.7;
     if (ladder.readyToStart()) { ladder.start(); return 0.6; }
     scoring.add(st.scoopValue, p.x, p.y, 'SCOOP');
     st.scoopValue += 100000;
@@ -142,7 +145,7 @@ export function createTableRules(session, sheet) {
       save.update(dt);
       lock.update(dt);
       signature?.update(dt);
-      st.scoreFactor = signature?.scoreFactor?.() ?? 1;
+      st.scoreFactor = (signature?.scoreFactor?.() ?? 1) * mystery.scoreFactor();
       if (st.phase === 'bonus' && st.bonus) {
         st.bonus.t += dt;
         if (st.bonus.t > 3.4) {
