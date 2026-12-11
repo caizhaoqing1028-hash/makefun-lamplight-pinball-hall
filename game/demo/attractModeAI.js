@@ -24,6 +24,13 @@ export function createAttractPlayer(session, rng, skill = 0.85) {
           pullFor = 0.2 + rng() * 0.75;   // a soft plunge for the skill shot, a hard one for the orbit
         }
       }
+      // The magna-save: hold it while a ball falls into the right outlane, let go once it is caught.
+      const mg = session.magnaSave;
+      if (mg) {
+        const falling = session.balls.some((b) => b.state === 'play' && b.x > 408 && b.x < 448 && b.y > 640 && b.y < 760 && b.vy > 0);
+        const want = mg.held ? mg.holdFor < 0.5 : falling && session.state.magna.charges > 0 && rng() < skill + 0.1;
+        if (want !== mg.on) session.setMagnaSave(want);
+      }
       for (const f of session.flippers) {
         const side = f.side;
         if (hold[side] > 0) {

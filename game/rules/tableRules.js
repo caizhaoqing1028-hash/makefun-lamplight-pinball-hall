@@ -7,6 +7,7 @@ import { createRampCombos } from './rampCombos.js';
 import { createPlayfieldMultiplier } from './playfieldMultiplier.js';
 import { createBallSaveAndKickback } from './ballSaveAndKickback.js';
 import { createExtraBall } from './extraBall.js';
+import { createAddABall } from './addABall.js';
 import { createEndOfBallBonus } from './endOfBallBonus.js';
 import { createScoring } from './scoring.js';
 
@@ -29,9 +30,10 @@ export function createTableRules(session, sheet) {
   const combos = createRampCombos(session, scoring);
   const save = createBallSaveAndKickback(session, session.saveSeconds);
   const extra = createExtraBall(session, scoring);
+  const addBall = createAddABall(session, scoring);
   const bonus = createEndOfBallBonus(session);
   const signature = createSignature(session, scoring, sheet.signature);
-  const listeners = [skill, ladder, lock, jackpots, combos, multiplier, save, extra, bonus];
+  const listeners = [skill, ladder, lock, jackpots, combos, multiplier, save, extra, addBall, bonus];
   if (signature) listeners.push(signature);
 
   st.ballNumber = 1;
@@ -68,6 +70,7 @@ export function createTableRules(session, sheet) {
   // The scoop goes to the most valuable rule that wants it.
   function scoop(p) {
     if (jackpots.scoopClaims()) return 1.0;
+    if (addBall.scoopClaims()) return 0.9;
     if (extra.scoopClaims()) return 0.8;
     if (ladder.readyToStart()) { ladder.start(); return 0.6; }
     scoring.add(st.scoopValue, p.x, p.y, 'SCOOP');

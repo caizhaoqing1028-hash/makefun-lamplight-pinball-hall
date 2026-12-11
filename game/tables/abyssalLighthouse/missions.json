@@ -5,6 +5,7 @@
   "lockRampName": "LAMP RAMP",
   "lockBank": "teeth",
   "relightAfterLock": false,
+  "comboNames": ["UNDERTOW", "RIPTIDE TRIPLE", "STORM SURGE", "KRAKEN WHIP", "LIGHTHOUSE BEAM"],
   "multiballName": "THE LAMP WAKES THE DEEP",
   "wizard": { "name": "WIZARD: ETERNAL BEAM", "desc": "EVERY SHOT 3,000,000 FOR 45 SECONDS", "seconds": 45, "shotValue": 3000000 },
   "missions": [

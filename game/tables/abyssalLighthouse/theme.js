@@ -7,6 +7,7 @@ export const theme = {
   name: 'ABYSSAL LIGHTHOUSE',
   tagline: 'THE LAMP WAKES THE DEEP',
   palette: {
+    cabinetWood: '#2a4448',
     gi: '#ffd9a0', flasher: '#ff5a2a',
     cabinet: '#3a2412', cabinetDark: '#160c05', rail: '#c3ced3', railWood: '#7a5634', plasticEdge: '#9be8ff',
     plastic: '#1f8aa1', plasticDark: '#0a3442', rubber: '#ff8a3a', flipper: '#f6efe2', glow: '#ffcf6e',

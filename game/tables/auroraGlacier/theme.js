@@ -8,6 +8,7 @@ export const theme = {
   name: 'AURORA GLACIER',
   tagline: 'OUTRUN THE AVALANCHE',
   palette: {
+    cabinetWood: '#9aa8b4',
     gi: '#bfe8ff', flasher: '#4affc0',
     cabinet: '#0c1a2a', cabinetDark: '#050b14', rail: '#cfe6f5', railWood: '#1c2a3a', plasticEdge: '#c8f6ff',
     plastic: '#2ab8e0', plasticDark: '#0a3a52', rubber: '#9ff0ff', flipper: '#f2fbff', glow: '#7affd8',

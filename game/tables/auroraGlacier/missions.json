@@ -6,6 +6,7 @@
   "lockRampName": "BOBSLED RUN",
   "lockBank": "icicles",
   "relightAfterLock": false,
+  "comboNames": ["SLALOM", "MOGUL RUN", "BLACK DIAMOND", "AVALANCHE CHUTE", "SUMMIT STREAK"],
   "multiballName": "WHITEOUT",
   "wizard": { "name": "WIZARD: POLAR NIGHT", "desc": "EVERY SHOT 3,500,000 FOR 45 SECONDS", "seconds": 45, "shotValue": 3500000 },
   "missions": [

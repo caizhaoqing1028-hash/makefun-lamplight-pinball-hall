@@ -5,6 +5,7 @@
   "lockRampName": "COMET RAMP",
   "lockBank": "orrery",
   "relightAfterLock": false,
+  "comboNames": ["BINARY ORBIT", "TRIPLE TRANSIT", "GEAR TRAIN", "COMET CHAIN", "GRAND CONJUNCTION RUN"],
   "multiballName": "THE PLANETS ALIGN",
   "wizard": { "name": "WIZARD: GRAND CONJUNCTION", "desc": "EVERY SHOT 3,500,000 FOR 45 SECONDS", "seconds": 45, "shotValue": 3500000 },
   "missions": [

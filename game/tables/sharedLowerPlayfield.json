@@ -38,6 +38,7 @@
   "inserts": [
     { "x": 233, "y": 906, "kind": "shield", "size": 15, "label": "SHOOT AGAIN", "light": "shootAgain" },
     { "x": 38, "y": 818, "kind": "arrow", "angle": -90, "size": 11, "label": "KICK", "light": "kickback" },
+    { "x": 427, "y": 818, "kind": "arrow", "angle": -90, "size": 11, "label": "MAGNA", "light": "magna" },
     { "x": 80, "y": 728, "kind": "round", "size": 7, "label": "", "light": "inlane:L" },
     { "x": 386, "y": 728, "kind": "round", "size": 7, "label": "", "light": "inlane:R" }
   ]

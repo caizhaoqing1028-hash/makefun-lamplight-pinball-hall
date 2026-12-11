@@ -151,6 +151,9 @@ async function showSelect() {
 
 attachInput(canvas, {
   any: () => synth.unlock(),
+  magna(down) {
+    if (app.screen === 'play' && app.session) app.session.setMagnaSave(down);
+  },
   flipper(side, down) {
     if (app.screen === 'play' && app.session) app.session.setFlipper(side, down);
   },
@@ -257,13 +260,8 @@ function draw() {
     ctx.clearRect(0, 0, 1280, 720);
     canvas3d.style.transform = `translate(${app.shake.x * 0.5}px, ${app.shake.y * 0.5}px)`;
     v.backglass.draw(ctx, app.t, { challenge: app.challenge?.name }, PANEL);
-    // The HUD is laid out for a 380-wide panel; it is drawn narrowed into the 340 one.
-    ctx.save();
-    ctx.translate(1280 - PANEL, 0);
-    ctx.scale(PANEL / 380, 1);
-    ctx.translate(-900, 0);
-    v.hud.draw(ctx, s, app.t, extra);
-    ctx.restore();
+    // The HUD lays itself out for the panel's own width.
+    v.hud.draw(ctx, s, app.t, extra, 1280 - PANEL, PANEL);
   } else {
     v.renderer.draw(ctx, s, app.fx, app.t, app.shake, show);
     v.backglass.draw(ctx, app.t, { challenge: app.challenge?.name });

@@ -7,6 +7,7 @@ export const theme = {
   name: 'BRASS OBSERVATORY',
   tagline: 'THE PLANETS ALIGN',
   palette: {
+    cabinetWood: '#5c2a16',
     gi: '#ffe0a8', flasher: '#b46bff',
     cabinet: '#2c1c10', cabinetDark: '#120a05', rail: '#dcc184', railWood: '#6b4a2c', plasticEdge: '#ffe2a0',
     plastic: '#6a52d6', plasticDark: '#21185a', rubber: '#ffcf5a', flipper: '#f3e4c0', glow: '#ffc85a',

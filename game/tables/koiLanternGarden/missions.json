@@ -5,6 +5,7 @@
   "lockRampName": "MOON BRIDGE",
   "lockBank": "lilies",
   "relightAfterLock": false,
+  "comboNames": ["TWIN CURRENTS", "MOONLIGHT TRIPLE", "KOI CLIMB", "DRAGON GATE LEAP", "THOUSAND LANTERNS"],
   "multiballName": "THE KOI RISE",
   "wizard": { "name": "WIZARD: THOUSAND LANTERN NIGHT", "desc": "EVERY SHOT 4,000,000 FOR 45 SECONDS", "seconds": 45, "shotValue": 4000000 },
   "missions": [

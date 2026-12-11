@@ -485,6 +485,42 @@ def scene_observatory():
 
 # ---------------------------------------------------------------- JADE SERPENT TEMPLE
 
+def palm(x, y, h, lean, leaf_mat, bark_mat, rnd):
+    """A palm: a curved, ringed trunk and a crown of fronds, each a drooping strip with leaflets."""
+    import bmesh
+    pts = [(x, y, -0.1), (x + lean * 0.25, y, h * 0.35), (x + lean * 0.7, y, h * 0.72), (x + lean, y, h)]
+    tube('palmTrunk', pts, 0.17, bark_mat, taper=[1.25, 1.0, 0.85, 0.7])
+    top = pts[-1]
+    for k in range(11):
+        a = k / 11 * math.tau + rnd.uniform(-0.2, 0.2)
+        length = rnd.uniform(1.6, 2.4)
+        droop = rnd.uniform(0.6, 1.1)
+        me = bpy.data.meshes.new('frond')
+        bm = bmesh.new()
+        n = 14
+        left, right = [], []
+        for i in range(n + 1):
+            u = i / n
+            r = length * u
+            px, py = top[0] + math.cos(a) * r, top[1] + math.sin(a) * r
+            pz = top[2] + 0.35 * math.sin(u * math.pi * 0.8) - droop * u * u
+            w = 0.34 * math.sin(math.pi * min(1, u * 1.15)) * (1.25 if i % 2 else 0.8)
+            nx_, ny_ = -math.sin(a), math.cos(a)
+            left.append(bm.verts.new((px + nx_ * w, py + ny_ * w, pz - w * 0.25)))
+            right.append(bm.verts.new((px - nx_ * w, py - ny_ * w, pz - w * 0.25)))
+        spine = [bm.verts.new((top[0] + math.cos(a) * length * i / n, top[1] + math.sin(a) * length * i / n,
+                               top[2] + 0.35 * math.sin(i / n * math.pi * 0.8) - droop * (i / n) ** 2 + 0.03)) for i in range(n + 1)]
+        for i in range(n):
+            bm.faces.new((spine[i], left[i], left[i + 1], spine[i + 1]))
+            bm.faces.new((spine[i], spine[i + 1], right[i + 1], right[i]))
+        bm.to_mesh(me)
+        bm.free()
+        ob = link(bpy.data.objects.new('frond', me))
+        for poly in me.polygons:
+            poly.use_smooth = True
+        ob.data.materials.append(leaf_mat)
+
+
 def scene_temple():
     random.seed(11)
     night_sky(srgb('#1a0a30'), srgb('#e8783a'), stars=0.5, strength=1.0)
@@ -523,6 +559,17 @@ def scene_temple():
     bump.inputs['Strength'].default_value = 0.35
     jnt.links.new(vor.outputs['Distance'], bump.inputs['Height'])
     jnt.links.new(bump.outputs['Normal'], jb.inputs['Normal'])
+    # Scale outlines in gold: the edge distance of a second Voronoi picks out each scale's rim.
+    edge = jnt.nodes.new('ShaderNodeTexVoronoi')
+    edge.feature = 'DISTANCE_TO_EDGE'
+    edge.inputs['Scale'].default_value = 28
+    rim = jnt.nodes.new('ShaderNodeValToRGB')
+    rim.color_ramp.elements[0].position = 0.0
+    rim.color_ramp.elements[0].color = srgb('#e8c060')
+    rim.color_ramp.elements[1].position = 0.06
+    rim.color_ramp.elements[1].color = srgb('#1fae6e')
+    jnt.links.new(edge.outputs['Distance'], rim.inputs[0])
+    jnt.links.new(rim.outputs[0], jb.inputs['Base Color'])
     coil = []
     for i in range(40):
         u = i / 39
@@ -551,19 +598,41 @@ def scene_temple():
             fl = add('primitive_cone_add', 'flame', fire, vertices=12, radius1=0.28 - k * 0.03, depth=0.9 - k * 0.08,
                      location=(bx + random.uniform(-0.15, 0.15), 5.0 + random.uniform(-0.15, 0.15), 2.0 + k * 0.05))
         light('POINT', 'fireLight', (bx, 4.6, 2.3), 700, srgb('#ff8a2a'), size=0.4)
-    # Jungle trees framing the temple.
-    leaf = noisy_mat('leaf', srgb('#020a04'), srgb('#0e3414'), scale=6, rough=0.7, bump=0.3)
-    bark = mat('bark', srgb('#1a120a'), rough=0.9)
-    for i in range(16):
-        side = -1 if i % 2 == 0 else 1
-        x = side * random.uniform(5.5, 13)
-        y = random.uniform(3, 22)
-        h = random.uniform(4, 9)
-        add('primitive_cylinder_add', 'trunk', bark, vertices=10, radius=0.18, depth=h, location=(x, y, h / 2))
-        for k in range(3):
-            c = add('primitive_ico_sphere_add', 'crown', leaf, subdivisions=2, radius=random.uniform(1.2, 2.2),
-                    location=(x + random.uniform(-0.8, 0.8), y + random.uniform(-0.6, 0.6), h + random.uniform(-0.4, 0.8)))
-            displace(c, 0.5, 0.5, subdiv=1)
+    # Palms framing the temple: curved trunks with ragged, drooping fronds.
+    leaf = noisy_mat('palmLeaf', srgb('#062a10'), srgb('#1f6a2c'), scale=8, rough=0.6, bump=0.2)
+    leaf.use_backface_culling = False
+    bark = noisy_mat('palmBark', srgb('#1c140c'), srgb('#3a2a1a'), scale=20, rough=0.9, bump=0.6)
+    rnd = random.Random(31)
+    for (x, y, h, lean) in [(-5.2, 5.0, 6.0, 0.9), (5.6, 5.5, 6.6, -1.1), (-7.4, 11, 7.2, 0.5), (7.8, 12, 7.0, -0.6),
+                            (-4.4, 15, 5.4, 0.3), (4.6, 16, 5.8, -0.4), (-9.5, 4, 6.2, 1.2), (9.8, 6, 6.4, -1.0)]:
+        palm(x, y, h, lean, leaf, bark, rnd)
+    # Torches up the stairs.
+    for k in range(3):
+        for side in (-1, 1):
+            tx, ty, tz = side * 1.15, 4.7 + k * 1.1, 0.25 + k * 1.4
+            add('primitive_cylinder_add', 'torchPole', bronze, vertices=8, radius=0.04, depth=0.7, location=(tx, ty, tz + 0.35))
+            for j in range(3):
+                add('primitive_cone_add', 'torchFlame', fire, vertices=10, radius1=0.09 - j * 0.02, depth=0.3 - j * 0.05,
+                    location=(tx + rnd.uniform(-0.03, 0.03), ty, tz + 0.8 + j * 0.03))
+            light('POINT', 'torchLight', (tx, ty - 0.2, tz + 0.9), 90, srgb('#ff8a2a'), size=0.15)
+    depth_of_field(13.0, 8)
+    # A crest of jade and gold feathers down the serpent's head.
+    gold_f = mat('featherGold', srgb('#e8b04a'), metallic=1.0, rough=0.3)
+    for k in range(7):
+        fx = 1.55 + k * 0.12
+        f = add('primitive_cone_add', 'feather', jade if k % 2 else gold_f, vertices=6, radius1=0.07, depth=0.55 - k * 0.04,
+                location=(fx, 6.25 + k * 0.08, 8.45 - k * 0.03), rotation=(math.radians(-35), math.radians(-10 + k * 4), 0))
+    # A stone path through the jungle to the stairs, and ferns crowding the foreground.
+    slab = noisy_mat('pathStone', srgb('#3a362a'), srgb('#6e6650'), scale=10, rough=0.9, bump=0.5)
+    for k in range(9):
+        st = add('primitive_cube_add', 'pathSlab', slab, smooth=False, location=(rnd.uniform(-0.15, 0.15), -2.5 + k * 0.85, 0.03))
+        st.scale = (0.75 + rnd.uniform(-0.1, 0.1), 0.34, 0.04)
+        st.rotation_euler = (0, 0, rnd.uniform(-0.08, 0.08))
+        bev = st.modifiers.new('bev', 'BEVEL')
+        bev.width = 0.04
+    fern_rnd = random.Random(77)
+    for (x, y) in [(-3.4, -3.2), (-2.4, -1.4), (-4.6, 0.6), (3.2, -3.0), (2.6, -1.2), (4.4, 0.8), (-1.9, -4.2), (2.0, -4.4)]:
+        palm(x, y, 0.15, 0.0, leaf, bark, fern_rnd)
     sun = add('primitive_uv_sphere_add', 'sun', emit_mat('sunDisk', srgb('#ffcf7a'), 9), radius=6.5, location=(-2, 70, 25))
     light('AREA', 'templeFront', (2, -6, 7), 1800, srgb('#ffc890'), size=6, target=(0, 9, 3))
     for i, (x, y, z, r) in enumerate([(-5.2, -4.5, 0.4, 2.0), (5.6, -4.0, 0.2, 2.3), (-6.5, -1.0, 1.4, 1.6), (6.8, -0.5, 1.6, 1.8)]):
@@ -576,22 +645,282 @@ def scene_temple():
 
 # ---------------------------------------------------------------- KOI LANTERN GARDEN
 
-def flared_roof(name, material, loc, width, depth=0.35):
-    """A pagoda roof: a flattened four-sided cone whose corners turn up."""
-    r = add('primitive_cone_add', name, material, smooth=False, vertices=4, radius1=width, radius2=width * 0.18,
-            depth=depth, location=loc, rotation=(0, 0, math.radians(45)))
-    return r
+def instance(template, name, loc, scale=(1, 1, 1), rot=(0, 0, 0)):
+    """A cheap copy of a template object sharing its mesh and material (for hundreds of blossoms)."""
+    ob = link(bpy.data.objects.new(name, template.data))
+    ob.location = loc
+    ob.scale = scale
+    ob.rotation_euler = rot
+    return ob
+
+
+def template(name, material, prim='primitive_ico_sphere_add', **kw):
+    ob = add(prim, name, material, **kw)
+    ob.hide_render = True
+    ob.hide_viewport = True
+    return ob
+
+
+def depth_of_field(distance, fstop):
+    cam = bpy.context.scene.camera
+    cam.data.dof.use_dof = True
+    cam.data.dof.focus_distance = distance
+    cam.data.dof.aperture_fstop = fstop
+
+
+def far_hills(y0, y1, peak, color, seed):
+    """A ridge of soft hills on the horizon, as one height-field mesh."""
+    import bmesh
+    rnd = random.Random(seed)
+    bumps = [(rnd.uniform(-24, 24), rnd.uniform(y0, y1), rnd.uniform(peak * 0.4, peak), rnd.uniform(3, 7)) for _ in range(14)]
+    me = bpy.data.meshes.new('hills')
+    bm = bmesh.new()
+    nx, ny = 90, 20
+    grid = []
+    for i in range(nx + 1):
+        col = []
+        for j in range(ny + 1):
+            x = -28 + 56 * i / nx
+            y = y0 + (y1 - y0) * j / ny
+            h = max(peak2 * math.exp(-((x - bx) ** 2 + (y - by) ** 2) / (2 * r * r)) for (bx, by, peak2, r) in bumps)
+            col.append(bm.verts.new((x, y, h - 0.3)))
+        grid.append(col)
+    for i in range(nx):
+        for j in range(ny):
+            bm.faces.new((grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]))
+    bm.to_mesh(me)
+    bm.free()
+    ob = link(bpy.data.objects.new('hills', me))
+    for poly in me.polygons:
+        poly.use_smooth = True
+    ob.data.materials.append(mat('hillMat', color, rough=0.9))
+    return ob
+
+
+def pagoda_roof(name, material, loc, half, height):
+    """A pagoda roof: a concave sweep from the ridge to eaves whose four corners turn up."""
+    import bmesh
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    top = bm.verts.new((0, 0, height))
+    mid, outer = [], []
+    n = 32
+    for k in range(n):
+        a = k / n * math.tau + math.pi / 4
+        c, s_ = math.cos(a), math.sin(a)
+        r = half / max(abs(c), abs(s_))
+        d = 1 - abs(abs(c) - abs(s_))
+        lift = 0.22 * d ** 8
+        mid.append(bm.verts.new((c * r * 0.5, s_ * r * 0.5, height * 0.34)))
+        outer.append(bm.verts.new((c * r, s_ * r, lift)))
+    for k in range(n):
+        k2 = (k + 1) % n
+        bm.faces.new((top, mid[k], mid[k2]))
+        bm.faces.new((mid[k], outer[k], outer[k2], mid[k2]))
+    bm.to_mesh(me)
+    bm.free()
+    ob = link(bpy.data.objects.new(name, me))
+    ob.location = loc
+    for poly in me.polygons:
+        poly.use_smooth = True
+    ob.data.materials.append(material)
+    sol = ob.modifiers.new('sol', 'SOLIDIFY')
+    sol.thickness = 0.07
+    return ob
+
+
+def pagoda(px, py, tiers=5):
+    wall = noisy_mat('pagodaWall', srgb('#2c1a12'), srgb('#4a2c1c'), scale=12, rough=0.8, bump=0.2)
+    lacq = mat('pagodaRed', srgb('#a3202c'), rough=0.3, coat=0.6)
+    roofm = noisy_mat('pagodaRoof', srgb('#121a26'), srgb('#24324a'), scale=30, rough=0.4, bump=0.3, metallic=0.4)
+    gold = mat('pagodaGold', srgb('#e0b050'), metallic=1.0, rough=0.25)
+    win = emit_mat('pagodaWin', srgb('#ffb060'), 10)
+    z = 0.0
+    for i in range(tiers):
+        w = 0.95 - i * 0.13
+        hgt = 0.95 - i * 0.07
+        body = add('primitive_cube_add', f'tier{i}', wall, smooth=False, location=(px, py, z + hgt / 2))
+        body.scale = (w, w, hgt / 2)
+        bev = body.modifiers.new('bev', 'BEVEL')
+        bev.width = 0.03
+        bev.segments = 2
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                add('primitive_cylinder_add', 'column', lacq, vertices=12, radius=0.055, depth=hgt,
+                    location=(px + sx * (w + 0.02), py + sy * (w + 0.02), z + hgt / 2))
+        for side, (ox, oy, sx_, sy_) in enumerate([(0, -1, 1, 0), (-1, 0, 0, 1)]):
+            for k in (-1, 1):
+                pane = add('primitive_cube_add', 'window', win, smooth=False,
+                           location=(px + ox * (w + 0.01) + sx_ * k * w * 0.42, py + oy * (w + 0.01) + sy_ * k * w * 0.42, z + hgt * 0.52))
+                pane.scale = (max(0.012, sx_ * w * 0.2), max(0.012, sy_ * w * 0.2), hgt * 0.22)
+        rail = add('primitive_cube_add', 'rail', lacq, smooth=False, location=(px, py, z + 0.1))
+        rail.scale = (w + 0.12, w + 0.12, 0.035)
+        roof_h = 0.42
+        pagoda_roof(f'roof{i}', roofm, (px, py, z + hgt), w * 1.75, roof_h)
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                add('primitive_uv_sphere_add', 'bell', gold, radius=0.05,
+                    location=(px + sx * w * 1.72, py + sy * w * 1.72, z + hgt + 0.12))
+        z += hgt + roof_h * 0.55
+    add('primitive_cylinder_add', 'spire', gold, vertices=16, radius=0.045, depth=1.7, location=(px, py, z + 0.85))
+    for k in range(6):
+        add('primitive_torus_add', 'ring', gold, major_radius=0.13 - k * 0.012, minor_radius=0.024, location=(px, py, z + 0.3 + k * 0.2))
+    add('primitive_uv_sphere_add', 'pearl', gold, radius=0.09, location=(px, py, z + 1.75))
+    light('POINT', 'pagodaGlow', (px + 0.6, py - 2.2, 2.2), 380, srgb('#ffa050'), size=0.6)
+
+
+def moon_bridge(cx, cy, r=3.2, half_width=0.55):
+    lacq = mat('lacquer', srgb('#b81a2a'), rough=0.25, coat=0.8)
+    wood = noisy_mat('deckWood', srgb('#3a1c10'), srgb('#5c3420'), scale=18, rough=0.7, bump=0.2)
+    gold = mat('bridgeGold', srgb('#e0b050'), metallic=1.0, rough=0.25)
+    for side in (-1, 1):
+        add('primitive_torus_add', 'girder', lacq, major_radius=r, minor_radius=0.13, major_segments=96, minor_segments=12,
+            location=(cx, cy + side * half_width, -0.6), rotation=(math.radians(90), 0, 0))
+    for k in range(34):
+        a = math.radians(22 + k * (136 / 33))
+        plank = add('primitive_cube_add', 'plank', wood, smooth=False,
+                    location=(cx + math.cos(a) * (r + 0.1), cy, -0.6 + math.sin(a) * (r + 0.1)), rotation=(0, -(a + math.pi / 2), 0))
+        plank.scale = (0.075, half_width + 0.05, 0.022)
+    for side in (-1, 1):
+        rail = []
+        for k in range(13):
+            a = math.radians(24 + k * 11)
+            x, z = cx + math.cos(a) * r, -0.6 + math.sin(a) * r
+            add('primitive_cylinder_add', 'post', lacq, vertices=10, radius=0.045, depth=0.62, location=(x, cy + side * half_width, z + 0.38))
+            rail.append((x, cy + side * half_width, z + 0.68))
+            if k in (0, 12):
+                cap = add('primitive_uv_sphere_add', 'giboshi', gold, radius=0.075, location=(x, cy + side * half_width, z + 0.74))
+                cap.scale = (1, 1, 1.4)
+        tube('handrail', rail, 0.04, lacq)
+        tube('midrail', [(p[0], p[1], p[2] - 0.32) for p in rail], 0.025, lacq)
+
+
+def cherry_tree(x, y, h, spread, bark, blooms, seed, n_branch=7):
+    rnd = random.Random(seed)
+    tube('trunk', [(x, y, -0.2), (x + 0.18, y, h * 0.35), (x - 0.15, y, h * 0.7), (x + 0.05, y, h)], 0.22, bark, taper=[1.3, 0.9, 0.7, 0.45])
+    tips = []
+    for k in range(n_branch):
+        a = k / n_branch * math.tau + rnd.uniform(-0.35, 0.35)
+        l = spread * rnd.uniform(0.6, 1.0)
+        z0 = h * rnd.uniform(0.6, 0.98)
+        p0 = (x + 0.04, y, z0)
+        p1 = (p0[0] + math.cos(a) * l * 0.5, p0[1] + math.sin(a) * l * 0.32, z0 + l * 0.3)
+        p2 = (p0[0] + math.cos(a) * l, p0[1] + math.sin(a) * l * 0.55, z0 + l * 0.36 + rnd.uniform(-0.25, 0.3))
+        tube('branch', [p0, p1, p2], 0.085, bark, taper=[1, 0.6, 0.25])
+        tips += [p1, p2]
+    for (tx, ty, tz) in tips:
+        for j in range(18):
+            r = rnd.uniform(0.12, 0.3)
+            instance(rnd.choice(blooms), 'bloom', (tx + rnd.gauss(0, 0.4), ty + rnd.gauss(0, 0.32), tz + rnd.gauss(0, 0.3)), (r, r, r * 0.85),
+                     (rnd.random(), rnd.random(), rnd.random()))
+
+
+def stone_lantern(x, y, z0=0.0, s=1.0):
+    stone = noisy_mat('toroStone', srgb('#4a4844'), srgb('#7c786e'), scale=9, rough=0.92, bump=0.5)
+    glowm = emit_mat('toroGlow', srgb('#ffb060'), 14)
+    def part(prim, loc, scale=(1, 1, 1), **kw):
+        ob = add(prim, 'toro', stone, smooth=False, location=(x, y, z0 + loc * s), **kw)
+        ob.scale = tuple(v * s for v in scale)
+        return ob
+    part('primitive_cylinder_add', 0.08, (1, 1, 1), vertices=8, radius=0.34, depth=0.16)
+    part('primitive_cylinder_add', 0.55, (1, 1, 1), vertices=12, radius=0.11, depth=0.8)
+    part('primitive_cylinder_add', 1.0, (1, 1, 1), vertices=8, radius=0.3, depth=0.1)
+    part('primitive_cube_add', 1.2, (0.2, 0.2, 0.15))
+    win = add('primitive_cube_add', 'toroWindow', glowm, smooth=False, location=(x, y - 0.205 * s, z0 + 1.2 * s))
+    win.scale = (0.11 * s, 0.01, 0.09 * s)
+    part('primitive_cone_add', 1.48, (1, 1, 1), vertices=4, radius1=0.44, depth=0.26, rotation=(0, 0, math.radians(45)))
+    part('primitive_uv_sphere_add', 1.66, (1, 1, 1.3), radius=0.07)
+    light('POINT', 'toroLight', (x, y - 0.35 * s, z0 + 1.2 * s), 40 * s, srgb('#ffa050'), size=0.1)
+
+
+def kohaku_material():
+    m = bpy.data.materials.new('kohaku')
+    m.use_nodes = True
+    nt = m.node_tree
+    b = nt.nodes['Principled BSDF']
+    b.inputs['Roughness'].default_value = 0.22
+    b.inputs['Coat Weight'].default_value = 1.0
+    b.inputs['Subsurface Weight'].default_value = 0.15
+    coord = nt.nodes.new('ShaderNodeTexCoord')
+    noise = nt.nodes.new('ShaderNodeTexNoise')
+    noise.inputs['Scale'].default_value = 1.6
+    noise.inputs['Detail'].default_value = 1.5
+    nt.links.new(coord.outputs['Object'], noise.inputs['Vector'])
+    ramp = nt.nodes.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].position = 0.5
+    ramp.color_ramp.elements[0].color = srgb('#fbf5ee')
+    ramp.color_ramp.elements[1].position = 0.53
+    ramp.color_ramp.elements[1].color = srgb('#e2361a')
+    nt.links.new(noise.outputs['Fac'], ramp.inputs[0])
+    nt.links.new(ramp.outputs[0], b.inputs['Base Color'])
+    vor = nt.nodes.new('ShaderNodeTexVoronoi')
+    vor.inputs['Scale'].default_value = 34
+    nt.links.new(coord.outputs['Object'], vor.inputs['Vector'])
+    bump = nt.nodes.new('ShaderNodeBump')
+    bump.inputs['Strength'].default_value = 0.18
+    nt.links.new(vor.outputs['Distance'], bump.inputs['Height'])
+    nt.links.new(bump.outputs['Normal'], b.inputs['Normal'])
+    return m
+
+
+def leaping_koi(kx, ky, kz, sc):
+    skin = kohaku_material()
+    fin = mat('koiFin', srgb('#ffe6da'), rough=0.3, transmission=0.6, alpha=0.75)
+    eye = mat('koiEye', srgb('#080808'), rough=0.15, coat=1.0)
+    spine = [(kx - 1.0 * sc, ky, kz - 0.55 * sc), (kx - 0.5 * sc, ky, kz - 0.05 * sc), (kx, ky, kz + 0.12 * sc),
+             (kx + 0.5 * sc, ky, kz + 0.0), (kx + 0.95 * sc, ky, kz - 0.35 * sc)]
+    body = tube('koiBody', spine, 0.3 * sc, skin, taper=[0.3, 0.8, 1.0, 0.85, 0.5])
+    body.data.bevel_resolution = 10
+    body.data.resolution_u = 24
+    dorsal = add('primitive_cone_add', 'koiDorsal', fin, vertices=3, radius1=0.32 * sc, depth=0.05,
+                 location=(kx + 0.05 * sc, ky, kz + 0.42 * sc), rotation=(math.radians(90), 0, 0))
+    dorsal.scale = (1.7, 1, 0.6)
+    for side in (-1, 1):
+        f = add('primitive_cone_add', 'koiFin', fin, vertices=3, radius1=0.32 * sc, depth=0.03,
+                location=(kx + 0.45 * sc, ky + side * 0.3 * sc, kz - 0.18 * sc))
+        f.rotation_euler = (math.radians(90), math.radians(side * 25), math.radians(side * 35))
+    for k, ang in enumerate((-32, 32)):
+        tf = add('primitive_cone_add', 'koiTail', fin, vertices=3, radius1=0.44 * sc, depth=0.64 * sc,
+                 location=(kx - 1.3 * sc, ky, kz - 0.7 * sc + k * 0.14), rotation=(0, math.radians(200 + ang), 0))
+        tf.scale = (1, 0.1, 1)
+    for side in (-1, 1):
+        add('primitive_uv_sphere_add', 'koiEye', eye, radius=0.045 * sc, location=(kx + 1.02 * sc, ky + side * 0.17 * sc, kz - 0.28 * sc))
+    splash = mat('splash', srgb('#d8eeff'), rough=0.05, transmission=0.8)
+    rnd = random.Random(5)
+    for k in range(16):
+        add('primitive_ico_sphere_add', 'splash', splash, subdivisions=2, radius=rnd.uniform(0.025, 0.07),
+            location=(kx - 1.05 * sc + rnd.gauss(0, 0.35), ky + rnd.gauss(0, 0.25), rnd.uniform(0.05, 0.7)))
+    for k, rr in enumerate((0.45, 0.75, 1.05)):
+        add('primitive_torus_add', 'ripple', mat('ripple', srgb('#cfe8ff'), rough=0.05), major_radius=rr, minor_radius=0.015 + 0.01 * (2 - k),
+            location=(kx - 1.1 * sc, ky, 0.02))
+    light('POINT', 'koiKey', (kx + 0.8, ky - 1.8, kz + 1.4), 140, srgb('#ffd8b0'), size=0.4)
+
+
+def lotus(x, y, r, petal_mats, pad_mat, seed):
+    rnd = random.Random(seed)
+    pad = add('primitive_cylinder_add', 'pad', pad_mat, vertices=32, radius=r, depth=0.025, location=(x, y, 0.04))
+    if rnd.random() < 0.7:
+        for layer, (n, rr, tilt) in enumerate(((8, 0.62, 55), (6, 0.42, 35), (5, 0.24, 15))):
+            for i in range(n):
+                a = i / n * math.tau + layer * 0.3
+                pet = add('primitive_uv_sphere_add', 'petal', petal_mats[layer], radius=0.1, segments=12, ring_count=8,
+                          location=(x + math.cos(a) * r * rr * 0.55, y + math.sin(a) * r * rr * 0.55, 0.1 + layer * 0.03))
+                pet.scale = (r * 1.6, r * 0.7, r * 0.45)
+                pet.rotation_euler = (0, math.radians(tilt), a)
+        add('primitive_uv_sphere_add', 'lotusHeart', emit_mat('lotusHeart', srgb('#ffd34a'), 3), radius=r * 0.12, location=(x, y, 0.16))
 
 
 def scene_koi():
     random.seed(21)
-    night_sky(srgb('#05061c'), srgb('#1c2a5a'), stars=1.1, strength=0.8)
+    night_sky(srgb('#05061c'), srgb('#26346e'), stars=1.3, nebula=srgb('#1a1030'), strength=0.85)
     camera((0, -10.5, 1.6), (0.2, 6.0, 4.0), lens=30)
-    moon = add('primitive_uv_sphere_add', 'moon', emit_mat('moonGlow', srgb('#f4f0dc'), 6), radius=2.3, location=(1.6, 40, 15))
+    depth_of_field(13.5, 7)
+    add('primitive_uv_sphere_add', 'moon', emit_mat('moonGlow', srgb('#f6f2de'), 6), radius=2.3, segments=48, ring_count=24, location=(1.6, 40, 15))
     ml = light('AREA', 'moonLight', (2, 34, 16), 2500, srgb('#c8d8ff'), size=10, target=(0, 6, 0))
     ml.visible_glossy = False
+    far_hills(24, 32, 4.5, srgb('#0a0d22'), 3)
 
-    # The pond: a gently rippled dark mirror.
+    # The pond: a calm dark mirror.
     bpy.ops.mesh.primitive_plane_add(size=2, location=(0, 0, 0))
     pond = bpy.context.active_object
     pond.name = 'pond'
@@ -607,114 +936,71 @@ def scene_koi():
     pond.data.materials.append(mat('pondWater', srgb('#03101c'), rough=0.04, coat=1.0))
     bpy.ops.object.shade_smooth()
 
-    # The red lacquer moon bridge arching over the water.
-    lacquer = mat('lacquer', srgb('#b81a2a'), rough=0.25, coat=0.8)
-    bridge = add('primitive_torus_add', 'bridge', lacquer, major_radius=3.2, minor_radius=0.22, major_segments=64,
-                 minor_segments=12, location=(0.4, 9.0, -0.6), rotation=(math.radians(90), 0, 0))
-    deck = add('primitive_torus_add', 'deck', mat('deckWood', srgb('#3a1a10'), rough=0.7), major_radius=3.0,
-               minor_radius=0.12, location=(0.4, 9.0, -0.75), rotation=(math.radians(90), 0, 0))
-    deck.scale = (1, 1, 6)
-    for k in range(11):
-        a = math.radians(20 + k * 14)
-        x, z = 0.4 + math.cos(a) * 3.2, -0.6 + math.sin(a) * 3.2
-        post = add('primitive_cylinder_add', 'rail', lacquer, vertices=8, radius=0.06, depth=0.7, location=(x, 9.0, z + 0.35))
-    rail = []
-    for k in range(24):
-        a = math.radians(18 + k * 6.2)
-        rail.append((0.4 + math.cos(a) * 3.2, 9.0, -0.6 + math.sin(a) * 3.2 + 0.7))
-    tube('handrail', rail, 0.05, lacquer)
+    moon_bridge(0.4, 9.0)
+    pagoda(-3.3, 15.0)
 
-    # The pagoda on the far bank.
-    wall = mat('pagodaWall', srgb('#2a1a14'), rough=0.8)
-    roof = mat('pagodaRoof', srgb('#141a22'), metallic=0.3, rough=0.4)
-    window = emit_mat('pagodaWindow', srgb('#ffb060'), 10)
-    px, py = -3.2, 15.0
-    z = 0.0
-    for i in range(5):
-        w = 1.5 - i * 0.2
-        body = add('primitive_cube_add', f'tier{i}', wall, smooth=False, location=(px, py, z + 0.55))
-        body.scale = (w * 0.7, w * 0.7, 0.55)
-        win = add('primitive_cube_add', f'win{i}', window, smooth=False, location=(px, py - w * 0.7 - 0.01, z + 0.55))
-        win.scale = (w * 0.35, 0.02, 0.28)
-        flared_roof(f'roof{i}', roof, (px, py, z + 1.25), w * 1.45)
-        z += 1.35
-    add('primitive_cone_add', 'spire', mat('gold', srgb('#d8a84a'), metallic=1.0, rough=0.3), vertices=12, radius1=0.12, depth=1.4, location=(px, py, z + 0.6))
-    light('POINT', 'pagodaGlow', (px, py - 2.0, 2.5), 400, srgb('#ffa050'), size=0.6)
+    # Cherry trees in blossom along the banks.
+    bark = noisy_mat('cherryBark', srgb('#140a0a'), srgb('#2e1a14'), scale=14, rough=0.9, bump=0.6)
+    blooms = []
+    for k, (c1, c2) in enumerate((('#f07aa8', '#ffd6e6'), ('#e85a92', '#ffc0d8'), ('#ff9ec0', '#fff0f6'))):
+        bm_ = noisy_mat(f'blossom{k}', srgb(c1), srgb(c2), scale=10, rough=0.6, bump=0.3)
+        bm_.node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value = srgb('#ff6aa8')
+        bm_.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 0.3
+        bm_.node_tree.nodes['Principled BSDF'].inputs['Subsurface Weight'].default_value = 0.3
+        blooms.append(template(f'bloomTemplate{k}', bm_, subdivisions=2, radius=1.0))
+    for (x, y, h, sp, seed) in [(5.4, 12.0, 4.2, 2.2, 1), (-6.2, 8.4, 3.6, 2.0, 2), (7.4, 18.5, 5.0, 2.6, 3), (3.6, 20.5, 3.8, 2.0, 4)]:
+        cherry_tree(x, y, h, sp, bark, blooms, seed)
+    petal = template('petalTemplate', blooms[2].data.materials[0], prim='primitive_circle_add', vertices=6, radius=1.0, fill_type='NGON')
+    rnd = random.Random(9)
+    for k in range(140):
+        x, y = rnd.uniform(-6, 7), rnd.uniform(1.5, 16)
+        z = rnd.choice((0.03, rnd.uniform(0.3, 5.5)))
+        instance(petal, 'petal', (x, y, z), (0.06, 0.04, 1), (rnd.random() * 3, rnd.random() * 3, rnd.random() * 3))
 
-    # Cherry trees in blossom.
-    bark = mat('cherryBark', srgb('#1a0c0c'), rough=0.9)
-    blossom = noisy_mat('blossom', srgb('#e85a9a'), srgb('#ffc8e0'), scale=8, rough=0.6, bump=0.3)
-    blossom.node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value = srgb('#ff6aa8')
-    blossom.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 0.35
-    for (x, y, h) in [(5.6, 12.0, 4.2), (-6.2, 8.0, 3.6), (7.0, 18.0, 5.0), (3.8, 20.0, 3.8)]:
-        add('primitive_cylinder_add', 'trunk', bark, vertices=10, radius=0.16, depth=h, location=(x, y, h / 2))
-        for k in range(4):
-            c = add('primitive_ico_sphere_add', 'bloom', blossom, subdivisions=2, radius=random.uniform(0.9, 1.5),
-                    location=(x + random.uniform(-1.0, 1.0), y + random.uniform(-0.6, 0.6), h + random.uniform(-0.3, 0.8)))
-            displace(c, 0.45, 0.4, subdiv=1)
+    # A stone lantern on a rock in the water, and candle boats drifting.
+    rock = noisy_mat('rock', srgb('#141412'), srgb('#2e2c28'), scale=4, rough=0.95, bump=0.7)
+    isle = add('primitive_ico_sphere_add', 'isle', rock, subdivisions=3, radius=1.0, location=(3.2, 6.2, -0.45))
+    isle.scale = (1.3, 1.0, 0.6)
+    displace(isle, 0.25, 0.6)
+    stone_lantern(3.2, 6.2, 0.05, 0.9)
+    paper = emit_mat('boatPaper', srgb('#ffb468'), 7)
+    for k, (x, y) in enumerate([(-2.6, 4.2), (1.8, 3.4), (-0.6, 6.6), (4.6, 9.0), (-4.2, 10.5), (2.4, 12.6)]):
+        boat = add('primitive_cube_add', 'candleBoat', paper, smooth=False, location=(x, y, 0.08))
+        boat.scale = (0.09, 0.09, 0.07)
+        light('POINT', f'boatLight{k}', (x, y, 0.25), 6, srgb('#ffa050'), size=0.05)
 
-    # Paper lanterns strung across the garden.
-    paper = emit_mat('lanternPaper', srgb('#ff7a2a'), 9)
+    # Paper lanterns strung across the garden, ribbed and glowing.
+    lantern_paper = emit_mat('lanternPaper', srgb('#ff7a2a'), 9)
     cap = mat('lanternCap', srgb('#1a0a08'), rough=0.6)
     string = []
     for k, x in enumerate([-4.4, -2.6, -0.8, 1.0, 2.8, 4.6]):
         y = 3.8 + (k % 2) * 0.6
-        z = 4.3 - 0.35 * math.cos((x / 4.6) * math.pi / 2) - abs(x) * 0.05
-        string.append((x, y, z + 0.9 + 0.36))
-        z += 0.9
-        lan = add('primitive_uv_sphere_add', f'lantern{k}', paper, radius=0.22, location=(x, y, z))
+        z = 5.2 - 0.35 * math.cos((x / 4.6) * math.pi / 2) - abs(x) * 0.05
+        string.append((x, y, z + 0.36))
+        lan = add('primitive_uv_sphere_add', f'lantern{k}', lantern_paper, radius=0.22, segments=24, ring_count=16, location=(x, y, z))
         lan.scale = (1, 1, 1.3)
+        for rz in (-0.16, -0.06, 0.06, 0.16):
+            rr = 0.22 * math.sqrt(max(0.05, 1 - (rz / 0.29) ** 2))
+            add('primitive_torus_add', 'rib', cap, major_radius=rr, minor_radius=0.008, location=(x, y, z + rz * 1.3))
         add('primitive_cylinder_add', 'lanternCap', cap, vertices=12, radius=0.11, depth=0.06, location=(x, y, z + 0.31))
+        add('primitive_cylinder_add', 'lanternFoot', cap, vertices=12, radius=0.09, depth=0.05, location=(x, y, z - 0.31))
         light('POINT', f'lanternLight{k}', (x, y - 0.1, z), 60, srgb('#ff8a3a'), size=0.3)
     tube('lanternString', string, 0.012, cap)
 
-    # Lily pads and the koi, one leaping out under the moon.
-    pad = mat('lilyPad', srgb('#1a5a24'), rough=0.5)
-    flower = emit_mat('lotus', srgb('#ffb8d0'), 2.5)
-    for k in range(14):
-        x, y = random.uniform(-4.5, 4.5), random.uniform(0.5, 9)
-        p = add('primitive_cylinder_add', 'pad', pad, vertices=24, radius=random.uniform(0.25, 0.5), depth=0.03, location=(x, y, 0.06))
-        if k % 3 == 0:
-            add('primitive_uv_sphere_add', 'lotus', flower, radius=0.1, location=(x, y, 0.15))
-    koiSkin = mat('koiOrange', srgb('#ff6a1a'), rough=0.3, coat=1.0)
-    koiWhite = mat('koiWhite', srgb('#f6f0e6'), rough=0.3, coat=1.0)
-    # The leaping koi, a kohaku: a white arched body with red patches along its back, broad
-    # pectoral fins, a dorsal fin and a forked tail, caught at the top of its leap.
-    kx, ky, kz = -1.0, 1.7, 1.25
-    sc = 1.3
-    spine = [(kx - 1.0 * sc, ky, kz - 0.55 * sc), (kx - 0.5 * sc, ky, kz - 0.05 * sc), (kx, ky, kz + 0.12 * sc),
-             (kx + 0.5 * sc, ky, kz + 0.0), (kx + 0.95 * sc, ky, kz - 0.35 * sc)]
-    tube('koiBody', spine, 0.3 * sc, koiWhite, taper=[0.3, 0.8, 1.0, 0.85, 0.5])
-    for (px, pz, r) in [(0.62, 0.04, 0.26), (0.05, 0.2, 0.3), (-0.5, 0.06, 0.22)]:
-        patch = add('primitive_uv_sphere_add', 'koiPatch', koiSkin, radius=r * sc, location=(kx + px * sc, ky - 0.02, kz + pz * sc))
-        patch.scale = (1.5, 1.08, 0.75)
-    dorsal = add('primitive_cone_add', 'koiDorsal', koiWhite, vertices=3, radius1=0.3 * sc, depth=0.08,
-                 location=(kx + 0.05 * sc, ky, kz + 0.42 * sc), rotation=(math.radians(90), 0, 0))
-    dorsal.scale = (1.6, 1, 0.6)
-    for side in (-1, 1):
-        fin = add('primitive_cone_add', 'koiFin', koiWhite, vertices=3, radius1=0.3 * sc, depth=0.04,
-                  location=(kx + 0.45 * sc, ky + side * 0.3 * sc, kz - 0.18 * sc))
-        fin.rotation_euler = (math.radians(90), math.radians(side * 25), math.radians(side * 35))
-    for k, ang in enumerate((-32, 32)):
-        tf = add('primitive_cone_add', 'koiTail', koiWhite, vertices=3, radius1=0.42 * sc, depth=0.62 * sc,
-                 location=(kx - 1.28 * sc, ky, kz - 0.7 * sc + k * 0.14), rotation=(0, math.radians(200 + ang), 0))
-        tf.scale = (1, 0.12, 1)
-    for side in (-1, 1):
-        add('primitive_uv_sphere_add', 'koiEye', mat('koiEye', srgb('#080808'), rough=0.2), radius=0.045 * sc,
-            location=(kx + 1.02 * sc, ky + side * 0.17 * sc, kz - 0.28 * sc))
-    light('POINT', 'koiKey', (kx + 0.8, ky - 1.8, kz + 1.4), 120, srgb('#ffd8b0'), size=0.4)
-    for k in range(10):
-        add('primitive_ico_sphere_add', 'splash', mat('splash', srgb('#d8eeff'), rough=0.1, transmission=0.6), subdivisions=1,
-            radius=random.uniform(0.03, 0.08), location=(kx - 1.0 + random.uniform(-0.5, 0.5), ky + random.uniform(-0.3, 0.3), random.uniform(0.05, 0.6)))
-    ring = add('primitive_torus_add', 'splashRing', mat('splashRing', srgb('#cfe8ff'), rough=0.1), major_radius=0.6, minor_radius=0.03, location=(kx - 1.05, ky, 0.03))
-    light('POINT', 'koiKey', (kx + 0.8, ky - 1.6, kz + 1.2), 90, srgb('#ffd0a0'), size=0.4)
-    for k in range(5):
-        x, y = random.uniform(-3.5, 3.5), random.uniform(1.5, 7)
-        kb = add('primitive_uv_sphere_add', 'swimmingKoi', koiSkin if k % 2 else koiWhite, radius=0.25, location=(x, y, -0.08))
-        kb.scale = (1.8, 0.6, 0.4)
-        kb.rotation_euler = (0, 0, random.uniform(0, math.pi))
+    # Lily pads and lotus flowers, and the koi leaping under the moon.
+    pad = noisy_mat('lilyPad', srgb('#12401c'), srgb('#2e7a34'), scale=6, rough=0.45, bump=0.2)
+    petals = [mat('lotusOuter', srgb('#f6a6c6'), rough=0.4), mat('lotusMid', srgb('#ff86b4'), rough=0.4), mat('lotusInner', srgb('#ff5f9e'), rough=0.4)]
+    for k, (x, y, r) in enumerate([(-3.4, 2.6, 0.42), (2.2, 2.0, 0.36), (-1.6, 4.8, 0.3), (4.2, 4.6, 0.38), (-4.6, 6.8, 0.34), (0.6, 5.6, 0.28), (5.6, 7.2, 0.3), (-2.2, 8.6, 0.3)]):
+        lotus(x, y, r, petals, pad, k)
+    leaping_koi(-1.0, 1.7, 1.25, 1.3)
+
+    fire = emit_mat('firefly', srgb('#fff2a0'), 40)
+    for k in range(28):
+        add('primitive_uv_sphere_add', 'firefly', fire, radius=0.022, segments=8, ring_count=6,
+            location=(rnd.uniform(-6, 7), rnd.uniform(2, 14), rnd.uniform(0.4, 3.6)))
     light('AREA', 'warmFill', (0, -5, 5), 600, srgb('#ff9a6a'), size=6, target=(0, 6, 2))
     haze((0, 8, 4), (16, 14, 6), 0.004, color=(0.9, 0.85, 1.0, 1))
+    haze((0, 7, 0.35), (14, 10, 0.4), 0.05, color=(0.85, 0.85, 1.0, 1))
 
 
 # ---------------------------------------------------------------- AURORA GLACIER
@@ -865,38 +1151,130 @@ def scene_glacier():
     bpy.ops.object.shade_smooth()
     displace(ground, 0.35, 3.0, subdiv=6)
 
-    # The ice cave: a dark arch of ice glowing blue inside, with icicles hanging from its lip.
-    cave = add('primitive_uv_sphere_add', 'caveMound', ice, radius=2.6, location=(-2.6, 7.0, 0.2))
+    # Snow settles on whatever faces the sky: one material mixes a base colour with snow by the
+    # surface's normal, for the pines, the cave and the lodge's stones.
+    def snow_dusted(name, base_a, base_b, threshold=0.55):
+        m = bpy.data.materials.new(name)
+        m.use_nodes = True
+        nt = m.node_tree
+        b_ = nt.nodes['Principled BSDF']
+        b_.inputs['Roughness'].default_value = 0.8
+        geo = nt.nodes.new('ShaderNodeNewGeometry')
+        sep = nt.nodes.new('ShaderNodeSeparateXYZ')
+        nt.links.new(geo.outputs['Normal'], sep.inputs[0])
+        noise = nt.nodes.new('ShaderNodeTexNoise')
+        noise.inputs['Scale'].default_value = 14
+        add_ = nt.nodes.new('ShaderNodeMath')
+        add_.operation = 'MULTIPLY_ADD'
+        add_.inputs[1].default_value = 0.25
+        nt.links.new(noise.outputs['Fac'], add_.inputs[0])
+        nt.links.new(sep.outputs['Z'], add_.inputs[2])
+        ramp = nt.nodes.new('ShaderNodeValToRGB')
+        ramp.color_ramp.elements[0].position = threshold
+        ramp.color_ramp.elements[0].color = base_a
+        ramp.color_ramp.elements[1].position = threshold + 0.12
+        ramp.color_ramp.elements[1].color = srgb('#f4f9ff')
+        mid = ramp.color_ramp.elements.new(threshold * 0.5)
+        mid.color = base_b
+        nt.links.new(add_.outputs[0], ramp.inputs[0])
+        nt.links.new(ramp.outputs[0], b_.inputs['Base Color'])
+        return m
+
+    pine_mat = snow_dusted('snowPine', srgb('#0a2a1c'), srgb('#164a30'), 0.6)
+    rock_mat = snow_dusted('snowRock', srgb('#2a3440'), srgb('#46525e'), 0.5)
+    glass_ice = mat('crystalIce', srgb('#bff2ff'), rough=0.05, transmission=0.9, emission=srgb('#3ad0ff'), strength=1.2)
+
+    # The ice cave: a snow-capped mound of ice with a deep glowing mouth, crystals and icicles.
+    cave = add('primitive_uv_sphere_add', 'caveMound', rock_mat, radius=2.6, segments=48, ring_count=24, location=(-2.6, 7.0, 0.2))
     cave.scale = (1.3, 1.0, 0.9)
-    displace(cave, 0.3, 0.8, subdiv=2)
-    mouth = add('primitive_uv_sphere_add', 'caveMouth', emit_mat('caveGlow', srgb('#3ac8ff'), 6), radius=1.1, location=(-2.6, 4.65, 0.55))
+    displace(cave, 0.35, 0.7, subdiv=3)
+    mouth = add('primitive_uv_sphere_add', 'caveMouth', emit_mat('caveGlow', srgb('#3ac8ff'), 7), radius=1.1, location=(-2.6, 4.7, 0.55))
     mouth.scale = (1.0, 0.25, 0.85)
-    light('POINT', 'caveLight', (-2.6, 4.0, 0.9), 450, srgb('#4ad8ff'), size=0.6)
+    light('POINT', 'caveLight', (-2.6, 4.0, 0.9), 520, srgb('#4ad8ff'), size=0.6)
+    rnd = random.Random(12)
+    for k in range(12):
+        x = -3.7 + k * 0.2
+        add('primitive_cone_add', 'icicle', glass_ice, vertices=8, radius1=0.05 + rnd.random() * 0.04, depth=rnd.uniform(0.3, 0.75),
+            location=(x, 4.55, 1.45 - rnd.uniform(0, 0.12)), rotation=(math.radians(180), 0, 0))
     for k in range(9):
-        x = -3.6 + k * 0.25
-        c = add('primitive_cone_add', 'icicle', ice, vertices=8, radius1=0.08, depth=random.uniform(0.35, 0.8),
-                location=(x, 4.5, 1.45 - random.uniform(0, 0.15)), rotation=(math.radians(180), 0, 0))
+        h = rnd.uniform(0.5, 1.4)
+        a = rnd.uniform(-0.5, 0.5)
+        bx, by = -4.3 + rnd.uniform(-0.6, 0.9), 4.6 + rnd.uniform(-0.6, 0.4)
+        prism = add('primitive_cylinder_add', 'crystal', glass_ice, vertices=6, radius=0.09 + h * 0.05, depth=h,
+                    location=(bx, by, h / 2), rotation=(a * 0.6, a, 0))
+        tip = add('primitive_cone_add', 'crystalTip', glass_ice, vertices=6, radius1=0.09 + h * 0.05, depth=0.25,
+                  location=(bx + math.sin(a) * h * 0.5, by - math.sin(a * 0.6) * h * 0.5, h + 0.12), rotation=(a * 0.6, a, 0))
+    light('POINT', 'crystalLight', (-4.2, 4.2, 0.6), 160, srgb('#5ae0ff'), size=0.3)
 
-    # The snow lodge on the right, its windows warm.
-    logs = mat('lodgeLogs', srgb('#3a2214'), rough=0.85)
-    lodge = add('primitive_cube_add', 'lodge', logs, smooth=False, location=(3.2, 8.0, 0.8))
-    lodge.scale = (1.3, 1.0, 0.8)
-    rf = add('primitive_cone_add', 'lodgeRoof', snow, smooth=False, vertices=4, radius1=2.1, depth=1.2, location=(3.2, 8.0, 2.2), rotation=(0, 0, math.radians(45)))
-    rf.scale = (1.0, 0.75, 1.0)
-    for wx in (2.7, 3.7):
-        w = add('primitive_cube_add', 'lodgeWindow', emit_mat('lodgeWindow', srgb('#ffb060'), 12), smooth=False, location=(wx, 6.98, 0.85))
-        w.scale = (0.22, 0.02, 0.22)
-    light('POINT', 'lodgeLight', (3.2, 6.4, 1.0), 220, srgb('#ffa050'), size=0.4)
-
-    # Pines dusted with snow.
-    pine = noisy_mat('pine', srgb('#03100c'), srgb('#123a2a'), scale=6, rough=0.8, bump=0.3)
+    # The snow lodge: a log cabin under a heavy snow roof, its windows and porch lamp warm.
+    logs = noisy_mat('lodgeLogs', srgb('#2a170c'), srgb('#4a2c18'), scale=10, rough=0.85, bump=0.4)
+    lx, ly, lz = 3.2, 8.0, 0.0
+    for row in range(8):
+        z = lz + 0.12 + row * 0.2
+        for (cx, cy, length, rot) in [(lx, ly - 1.0, 2.8, (0, math.radians(90), 0)), (lx, ly + 1.0, 2.8, (0, math.radians(90), 0)),
+                                      (lx - 1.35, ly, 2.2, (math.radians(90), 0, 0)), (lx + 1.35, ly, 2.2, (math.radians(90), 0, 0))]:
+            add('primitive_cylinder_add', 'log', logs, vertices=10, radius=0.11, depth=length, location=(cx, cy, z), rotation=rot)
+    snow_white = mat('freshSnow', srgb('#f2f8ff'), rough=0.6)
+    for side in (-1, 1):
+        roof = add('primitive_cube_add', 'roofBoard', logs, smooth=False, location=(lx + side * 0.75, ly, lz + 2.05), rotation=(0, side * math.radians(34), 0))
+        roof.scale = (0.95, 1.25, 0.05)
+        cap = add('primitive_cube_add', 'roofSnow', snow_white, smooth=False, location=(lx + side * 0.72, ly, lz + 2.17), rotation=(0, side * math.radians(34), 0))
+        cap.scale = (0.98, 1.3, 0.1)
+        bev = cap.modifiers.new('bev', 'BEVEL')
+        bev.width = 0.08
+        bev.segments = 4
+    gable = add('primitive_cone_add', 'gable', logs, smooth=False, vertices=3, radius1=1.4, depth=2.0, location=(lx, ly, lz + 1.85), rotation=(math.radians(90), 0, 0))
+    gable.scale = (1.0, 0.55, 1.0)
+    chim = add('primitive_cube_add', 'chimney', rock_mat, smooth=False, location=(lx + 0.7, ly + 0.4, lz + 2.5))
+    chim.scale = (0.18, 0.18, 0.45)
+    warm = emit_mat('lodgeWindow', srgb('#ffb060'), 12)
+    frame = mat('windowFrame', srgb('#1a0e06'), rough=0.7)
+    for wx in (lx - 0.6, lx + 0.6):
+        w = add('primitive_cube_add', 'lodgeWindow', warm, smooth=False, location=(wx, ly - 1.12, lz + 0.95))
+        w.scale = (0.24, 0.02, 0.22)
+        for (sx, sz) in ((0.02, 0.23), (0.25, 0.02)):
+            bar = add('primitive_cube_add', 'muntin', frame, smooth=False, location=(wx, ly - 1.15, lz + 0.95))
+            bar.scale = (sx, 0.02, sz)
+    door = add('primitive_cube_add', 'door', logs, smooth=False, location=(lx, ly - 1.12, lz + 0.6))
+    door.scale = (0.22, 0.03, 0.45)
+    add('primitive_uv_sphere_add', 'porchLamp', emit_mat('porchLamp', srgb('#ffd090'), 20), radius=0.06, location=(lx + 0.32, ly - 1.2, lz + 1.15))
+    light('POINT', 'lodgeLight', (lx, ly - 1.9, lz + 1.0), 260, srgb('#ffa050'), size=0.4)
     for k in range(14):
+        add('primitive_cone_add', 'eaveIcicle', glass_ice, vertices=6, radius1=0.035, depth=rnd.uniform(0.15, 0.4),
+            location=(lx - 1.25 + k * 0.19, ly - 1.3, lz + 1.55), rotation=(math.radians(180), 0, 0))
+    for (x, y, r) in [(lx - 1.6, ly - 1.4, 0.6), (lx + 1.7, ly - 1.2, 0.7), (lx, ly - 1.6, 0.45)]:
+        drift = add('primitive_uv_sphere_add', 'drift', snow_white, radius=r, location=(x, y, -0.1))
+        drift.scale = (1.6, 1.0, 0.45)
+
+    # Pines dusted with snow: tiers of ragged boughs on a trunk.
+    bark = mat('pineBark', srgb('#1a120a'), rough=0.9)
+    for k in range(16):
         side = -1 if k % 2 == 0 else 1
-        x, y = side * random.uniform(5.5, 12), random.uniform(2, 16)
-        h = random.uniform(2.4, 4.4)
-        for j in range(3):
-            add('primitive_cone_add', 'pineTier', pine if j < 2 else snow, vertices=10, radius1=h * (0.32 - j * 0.07), depth=h * 0.5,
-                location=(x, y, h * (0.3 + j * 0.25)))
+        x, y = side * rnd.uniform(5.2, 12), rnd.uniform(2, 17)
+        h = rnd.uniform(2.6, 4.8)
+        add('primitive_cylinder_add', 'pineTrunk', bark, vertices=8, radius=0.09, depth=h * 0.4, location=(x, y, h * 0.2))
+        tiers = 4
+        for j in range(tiers):
+            r = h * (0.34 - j * 0.07)
+            bough = add('primitive_cone_add', 'pineTier', pine_mat, vertices=16, radius1=r, depth=h * 0.36,
+                        location=(x, y, h * (0.28 + j * 0.19)))
+            displace(bough, 0.12, 0.25, subdiv=2)
+    # Two big pines framing the view in the foreground, and a lamp post lighting the snow.
+    for (x, y, h) in [(-3.9, 0.6, 5.6), (4.1, 1.2, 5.0)]:
+        add('primitive_cylinder_add', 'pineTrunk', bark, vertices=10, radius=0.14, depth=h * 0.4, location=(x, y, h * 0.2))
+        for j in range(5):
+            bough = add('primitive_cone_add', 'pineTier', pine_mat, vertices=18, radius1=h * (0.3 - j * 0.05), depth=h * 0.3,
+                        location=(x, y, h * (0.22 + j * 0.15)))
+            displace(bough, 0.14, 0.25, subdiv=2)
+    post = mat('lampPost', srgb('#14181c'), metallic=0.8, rough=0.4)
+    add('primitive_cylinder_add', 'lampPost', post, vertices=10, radius=0.04, depth=1.6, location=(1.4, 3.4, 0.8))
+    add('primitive_uv_sphere_add', 'lampGlobe', emit_mat('lampGlobe', srgb('#ffd8a0'), 18), radius=0.1, location=(1.4, 3.4, 1.65))
+    light('POINT', 'lampLight', (1.4, 3.3, 1.6), 120, srgb('#ffb070'), size=0.2)
+    for (x, y, r) in [(-1.6, 2.4, 0.35), (2.6, 2.0, 0.28), (0.2, 4.6, 0.22)]:
+        stone = add('primitive_ico_sphere_add', 'snowRock', rock_mat, subdivisions=3, radius=r, location=(x, y, 0.0))
+        stone.scale = (1.4, 1.0, 0.7)
+        displace(stone, r * 0.25, 0.5, subdiv=1)
+    depth_of_field(12.5, 8)
     light('AREA', 'coldFill', (-6, -6, 6), 900, srgb('#8ab8ff'), size=8, target=(0, 8, 2))
     haze((0, 8, 2), (14, 8, 3), 0.004, color=(0.8, 0.95, 1.0, 1))
 

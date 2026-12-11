@@ -5,6 +5,7 @@
   "lockRampName": "SERPENT HEAD",
   "lockBank": "masks",
   "relightAfterLock": false,
+  "comboNames": ["SERPENT COIL", "TEMPLE TRIPLE", "JADE CROWN", "FEATHERED FURY", "EMERALD ECLIPSE"],
   "multiballName": "THE SERPENT WAKES",
   "wizard": { "name": "WIZARD: THE EMERALD ECLIPSE", "desc": "EVERY SHOT 4,000,000 FOR 45 SECONDS", "seconds": 45, "shotValue": 4000000 },
   "missions": [

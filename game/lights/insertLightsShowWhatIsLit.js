@@ -27,7 +27,7 @@ export function computeLights(session, t) {
     if (wants('orbit', id)) set(gate.id, blink(2), null);
     else set(gate.id, st.mult.progress > 0 ? blink(1.2) : (st.multiplier > 1 ? 0.6 : 0), '#ffd23f');
   }
-  const scoopWanted = (st.multiball && st.jackpot.superLit) || st.eb.lit || session.rules.ladder.readyToStart();
+  const scoopWanted = (st.multiball && (st.jackpot.superLit || st.addBall?.lit)) || st.eb.lit || session.rules.ladder.readyToStart();
   set('scoop', scoopWanted ? blink(st.jackpot.superLit ? 5 : 2) : 0, st.jackpot.superLit ? '#ff5ad8' : (st.eb.lit ? '#ff9a2e' : null));
   for (let i = 1; i <= 3; i++) set(`lock:${i}`, st.lock.locked >= i ? 1 : (st.lock.lit && st.lock.locked + 1 === i ? blink(2.5) : 0), '#59a8ff');
   set('lockLit', st.lock.lit ? blink(2.5) : 0, '#59a8ff');
@@ -35,6 +35,8 @@ export function computeLights(session, t) {
   set('eb', st.eb.lit ? blink(2) : (st.extraBalls > 0 ? 1 : 0), '#ff9a2e');
   set('shootAgain', st.save.timer > 0 ? blink(st.save.timer < 3 ? 5 : 1.5) : (st.extraBalls > 0 ? 1 : 0), '#ff3b3b');
   set('kickback', st.kickbackLit ? 1 : 0, '#7dff8a');
+  const mg = session.magnaSave;
+  set('magna', mg ? (mg.held || (mg.on && st.magna.charges > 0) ? blink(6) : st.magna.charges > 0 ? 1 : 0) : 0, '#5ad8ff');
   for (const s of session.shots.standups.targets) set(`standup:${s.id}`, s.lit ? 1 : 0, null);
   for (const bank of session.shots.drops.banks) {
     const down = bank.targets.filter((x) => x.down).length;

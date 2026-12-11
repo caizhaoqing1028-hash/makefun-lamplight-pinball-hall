@@ -13,6 +13,7 @@ import { buildOrbits } from '../shots/orbitsAndLoops.js';
 import { buildScoops } from '../shots/scoopsAndSaucers.js';
 import { buildWhirlpool } from '../shots/whirlpoolDisc.js';
 import { buildMagnet } from '../shots/iceCaveMagnet.js';
+import { buildMagnaSave } from '../shots/magnaSave.js';
 import { createPlungerAndTrough } from '../ball/plungerAndBallTrough.js';
 import { createCollisionWorld } from '../physics/collisionWorld.js';
 import { TUNING } from '../feel/tableTuning.js';
@@ -70,7 +71,7 @@ export function createTableInPlay({ layout, sheet, rng, tableName, ballsPerGame 
     scoops: buildScoops(session),
   };
   // Fields that act on a ball every substep while it rolls through them (a spinning disc, a magnet).
-  session.fields = [buildWhirlpool(session), buildMagnet(session)].filter(Boolean);
+  session.fields = [buildWhirlpool(session), buildMagnet(session), buildMagnaSave(session)].filter(Boolean);
   for (const f of session.fields) session.shots[f.kind ?? `field${session.fields.indexOf(f)}`] = f;
   session.trough = createPlungerAndTrough(session);
   session.nudge = createNudgeAndTilt(session);
@@ -149,6 +150,9 @@ export function createTableInPlay({ layout, sheet, rng, tableName, ballsPerGame 
       acc -= TUNING.STEP;
       fixedStep(TUNING.STEP);
     }
+  };
+  session.setMagnaSave = function setMagnaSave(down) {
+    session.shots.magnaSave?.setButton(down);
   };
   session.setFlipper = function setFlipper(side, down) {
     for (const f of session.flippers) {

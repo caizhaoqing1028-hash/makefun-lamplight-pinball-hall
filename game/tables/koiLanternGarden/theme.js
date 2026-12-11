@@ -181,6 +181,7 @@ export const theme = {
   name: 'KOI LANTERN GARDEN',
   tagline: 'LIGHT THE SEVEN LANTERNS',
   palette: {
+    cabinetWood: '#7a1822',
     gi: '#ffb98a', flasher: '#ff4a6a',
     cabinet: '#2a0c12', cabinetDark: '#120408', rail: '#d8dde6', railWood: '#3a1418', plasticEdge: '#ffc2cf',
     plastic: '#d02a3c', plasticDark: '#5a0c18', rubber: '#fff1e2', flipper: '#fff4ea', glow: '#ff9a5a',
