@@ -47,24 +47,43 @@ export function drawBumpers(ctx, session, pal, t, rendered = false) {
   }
 }
 
+// A drop target stands as a block: its top edge catches the light, its face (toward the
+// flippers) carries a bullseye, and a fallen target leaves only its dark slot.
+function targetBlock(ctx, x, y, w, h, color, lit) {
+  ctx.fillStyle = 'rgba(0,0,0,0.55)';
+  ctx.fillRect(x + 3, y + 4, w, h);
+  const face = ctx.createLinearGradient(0, y, 0, y + h);
+  face.addColorStop(0, mix(color, '#ffffff', lit ? 0.75 : 0.45));
+  face.addColorStop(0.35, color);
+  face.addColorStop(1, mix(color, '#000000', 0.45));
+  ctx.fillStyle = face;
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  ctx.fillRect(x, y, w, 2);
+  const cx = x + w / 2;
+  const cy = y + h * 0.58;
+  const r = Math.min(w, h) * 0.32;
+  ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(cx, cy, r * 0.4, 0, Math.PI * 2); ctx.fill();
+}
+
 export function drawDropTargets(ctx, session, pal) {
   for (const bank of session.shots.drops.banks) {
     for (const tg of bank.targets) {
       if (tg.down) continue;
-      const x = tg.a[0];
-      const w = tg.b[0] - tg.a[0];
-      const y = tg.a[1];
-      ctx.fillStyle = 'rgba(0,0,0,0.5)';
-      ctx.fillRect(x + 2, y + 2, w, 9);
-      const g = ctx.createLinearGradient(0, y - 6, 0, y + 6);
-      g.addColorStop(0, mix(pal.target, '#ffffff', 0.5));
-      g.addColorStop(1, mix(pal.target, '#000000', 0.3));
-      ctx.fillStyle = g;
-      ctx.fillRect(x, y - 6, w, 11);
-      ctx.fillStyle = 'rgba(255,255,255,0.9)';
-      ctx.beginPath();
-      ctx.moveTo(x + w / 2, y - 3); ctx.lineTo(x + w / 2 + 4, y + 3); ctx.lineTo(x + w / 2 - 4, y + 3); ctx.closePath();
-      ctx.fill();
+      const x = Math.min(tg.a[0], tg.b[0]);
+      const w = Math.max(6, Math.abs(tg.b[0] - tg.a[0]));
+      const y = Math.min(tg.a[1], tg.b[1]);
+      targetBlock(ctx, x, y - 9, w, 14 + Math.abs(tg.b[1] - tg.a[1]), pal.target, tg.flash > 0);
+      if (tg.flash > 0) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        glow(ctx, x + w / 2, y, 30, pal.target, tg.flash);
+        ctx.restore();
+      }
     }
   }
 }
@@ -76,11 +95,20 @@ export function drawStandups(ctx, session, pal) {
     const vertical = s.a[0] === s.b[0];
     const w = vertical ? 7 : Math.abs(s.b[0] - s.a[0]);
     const h = vertical ? Math.abs(s.b[1] - s.a[1]) : 7;
-    ctx.fillStyle = s.lit ? mix(pal.standup, '#ffffff', 0.45) : mix(pal.standup, '#000000', 0.25);
-    ctx.fillRect(vertical ? x0 - 2 : x0, vertical ? y0 : y0 - 3, w, h);
-    ctx.strokeStyle = 'rgba(255,255,255,0.6)';
-    ctx.lineWidth = 0.8;
-    ctx.strokeRect(vertical ? x0 - 2 : x0, vertical ? y0 : y0 - 3, w, h);
+    const bx = vertical ? x0 - 3 : x0;
+    const by = vertical ? y0 : y0 - 4;
+    const bw = vertical ? 9 : w;
+    const bh = vertical ? h : 9;
+    ctx.fillStyle = 'rgba(0,0,0,0.5)';
+    ctx.fillRect(bx + 2, by + 3, bw, bh);
+    ctx.fillStyle = s.lit ? mix(pal.standup, '#ffffff', 0.5) : mix(pal.standup, '#000000', 0.15);
+    ctx.fillRect(bx, by, bw, bh);
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(bx, by, bw, bh);
+    ctx.beginPath();
+    ctx.arc(bx + bw / 2, by + bh / 2, Math.min(bw, bh) * 0.32, 0, Math.PI * 2);
+    ctx.stroke();
     if (s.lit || s.flash > 0) {
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';

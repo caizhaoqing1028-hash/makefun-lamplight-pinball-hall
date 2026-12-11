@@ -389,6 +389,16 @@ def build(layout, hw, ramps_visible):
     for sc_ in layout.get('scoops', []):
         torus('scoopRim', sc_['x'], sc_['y'], sc_['r'] + 2, 2.2, 2.5, steel)
 
+    # Chrome trim round the round inserts, as the playfield's lamp holes have.
+    chrome = principled('chrome', (0.9, 0.9, 0.92, 1), metallic=1.0, rough=0.12)
+    for ins in layout.get('inserts', []):
+        if ins.get('kind') == 'round':
+            torus('insertRing', ins['x'], ins['y'], ins['size'] + 1.6, 1.0, 0.8, chrome)
+        elif ins.get('kind') == 'ladder':
+            for i in range(13):
+                a = -math.pi / 2 + i / 13 * math.tau
+                torus('ladderRing', ins['x'] + math.cos(a) * ins['size'], ins['y'] + math.sin(a) * ins['size'], 8.2, 0.9, 0.8, chrome)
+
     ramp_mat = {}
     shadow_mat = shadow_only('rampShadow', 0.32)
     for rp in layout.get('ramps', []):
