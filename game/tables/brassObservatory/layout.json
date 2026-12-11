@@ -3,6 +3,10 @@
   "name": "BRASS OBSERVATORY",
   "include": "sharedLowerPlayfield",
   "hardware": { "rail": "#dcc184", "railWood": "#6b4a2c", "rubber": "#ffcf5a", "plastic": "#6a52d6", "bumperBody": "#3b2d7a", "bumperCap": "#ffe7a8", "pocket": "#e6cf96" },
+  "decor": [
+    {"kind": "armillary", "x": 40, "y": 115},
+    {"kind": "armillary", "x": 460, "y": 115}
+  ],
   "walls": [
     { "id": "orbitDeflectorLeft", "pts": [[20, 500], [50, 532]], "r": 4, "mat": "rubber" },
     { "id": "orbitDeflectorRight", "pts": [[444, 500], [416, 532]], "r": 4, "mat": "rubber" },

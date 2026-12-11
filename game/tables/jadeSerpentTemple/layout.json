@@ -3,6 +3,10 @@
   "name": "JADE SERPENT TEMPLE",
   "include": "sharedLowerPlayfield",
   "hardware": { "rail": "#e6c66e", "railWood": "#6b4a2c", "rubber": "#e8402a", "plastic": "#1ea56b", "bumperBody": "#0e5a38", "bumperCap": "#ffe08a", "pocket": "#e6c66e" },
+  "decor": [
+    {"kind": "brazier", "x": 38, "y": 112},
+    {"kind": "brazier", "x": 462, "y": 112}
+  ],
   "walls": [
     { "id": "orbitDeflectorLeft", "pts": [[20, 500], [50, 532]], "r": 4, "mat": "rubber" },
     { "id": "orbitDeflectorRight", "pts": [[444, 500], [416, 532]], "r": 4, "mat": "rubber" },
