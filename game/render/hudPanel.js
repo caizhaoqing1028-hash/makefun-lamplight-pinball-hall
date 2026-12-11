@@ -130,8 +130,23 @@ export function createHud(theme) {
       }
       bar(ctx, X + 294, y + 76, 50, 5, st.tilt.meter / 2.5, st.tilt.meter > 1.8 ? '#ff3b3b' : '#ffae3b');
 
-      // High score and the run.
+      // The table's own signature rule, or the challenge, or the high score.
       y = 540;
+      const sig = session.rules.signature?.hud?.();
+      if (sig && !extra.challenge) {
+        card(ctx, y, 84, sig.title, pal.hud2);
+        const letters = sig.letters.split('');
+        const step = Math.min(34, (W - 60) / letters.length);
+        letters.forEach((ch, i) => {
+          const on = i < sig.lit || (sig.dots && sig.dots[i]);
+          const bx = X + 26 + i * step;
+          ctx.fillStyle = on ? pal.hud2 : 'rgba(255,255,255,0.1)';
+          roundRect(ctx, bx, y + 24, step - 5, 26, 5);
+          ctx.fill();
+          label(ctx, ch, bx + (step - 5) / 2, y + 38, 15, on ? '#0a0a0a' : 'rgba(255,255,255,0.45)', { font: FONT_BODY });
+        });
+        label(ctx, sig.line, X + 26, y + 68, 13, '#e8e0c8', { align: 'left', font: FONT_BODY, maxWidth: W - 52 });
+      } else {
       card(ctx, y, 84, extra.challenge ? 'SEEDED CHALLENGE' : 'HIGH SCORE', pal.hud);
       if (extra.challenge) {
         label(ctx, extra.challenge, X + 26, y + 42, 17, '#ffffff', { align: 'left', font: FONT_BODY, maxWidth: W - 60 });
@@ -140,6 +155,7 @@ export function createHud(theme) {
         const best = extra.best?.[0];
         label(ctx, best ? `${best.name}  ${formatScore(best.score)}` : 'NO SCORE YET', X + 26, y + 44, 19, '#ffffff', { align: 'left', font: FONT_BODY, maxWidth: W - 60 });
         label(ctx, `BUMPERS LV ${st.bumperLevel}  ·  RAMP ${formatScore(st.rampValue)}`, X + 26, y + 68, 13, '#cfcfcf', { align: 'left', font: FONT_BODY });
+      }
       }
 
       // Controls.

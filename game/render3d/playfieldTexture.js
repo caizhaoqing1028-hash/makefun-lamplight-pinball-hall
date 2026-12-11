@@ -1,7 +1,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { RES } from '../render/perspectiveTable.js';
 import { paintPlayfieldBase } from '../render/playfieldBase.js';
-import { drawLanes } from '../render/drawTableParts.js';
+import { drawLanes, drawWhirlpool, drawMagnetPlate } from '../render/drawTableParts.js';
 import { computeLights, drawInserts } from '../lights/insertLightsShowWhatIsLit.js';
 import { giSpots, drawGeneralIllumination } from '../lights/generalIllumination.js';
 
@@ -39,8 +39,11 @@ export function createPlayfieldTexture(renderer, theme, layout, art = {}) {
       drawGeneralIllumination(ctx, gi, pal, session.state.tilted, t);
       ctx.globalAlpha = 1;
       const lights = computeLights(session, t);
+      drawWhirlpool(ctx, session, pal);
+      drawMagnetPlate(ctx, session);
       drawInserts(ctx, session, pal, lights, t, show);
       drawLanes(ctx, session, pal, t);
+      session.rules.signature?.drawPlayfield?.(ctx, t);
       fx.draw(ctx);
 
       gctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -49,6 +52,7 @@ export function createPlayfieldTexture(renderer, theme, layout, art = {}) {
       gctx.setTransform(RES / 2, 0, 0, RES / 2, 0, 0);
       drawInserts(gctx, session, pal, lights, t, show);
       drawLanes(gctx, session, pal, t);
+      session.rules.signature?.drawPlayfield?.(gctx, t);
       fx.draw(gctx);
       map.needsUpdate = true;
       glow.needsUpdate = true;

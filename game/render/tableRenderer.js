@@ -1,6 +1,6 @@
 import { RES, createPerspective, warpTable, toScreen, tableOutline } from './perspectiveTable.js';
 import { paintPlayfieldBase } from './playfieldBase.js';
-import { drawBumpers, drawDropTargets, drawStandups, drawSpinners, drawLanes, drawSlingRubbers, drawPlunger } from './drawTableParts.js';
+import { drawBumpers, drawDropTargets, drawStandups, drawSpinners, drawLanes, drawSlingRubbers, drawPlunger, drawWhirlpool, drawMagnetPlate } from './drawTableParts.js';
 import { drawRamps, drawRampShadows } from './drawRamps.js';
 import { drawFlipper, drawBall } from './drawFlippersAndBall.js';
 import { computeLights, drawInserts } from '../lights/insertLightsShowWhatIsLit.js';
@@ -27,8 +27,11 @@ export function createTableRenderer(theme, layout, art = {}) {
     theme.paintLive?.(fctx, session, t);
     drawGeneralIllumination(fctx, gi, pal, session.state.tilted, t);
     const lights = computeLights(session, t);
+    drawWhirlpool(fctx, session, pal);
+    drawMagnetPlate(fctx, session);
     drawInserts(fctx, session, pal, lights, t, show);
     drawLanes(fctx, session, pal, t);
+    session.rules.signature?.drawPlayfield?.(fctx, t);
     drawDropTargets(fctx, session, pal);
     drawStandups(fctx, session, pal);
     drawSpinners(fctx, session, pal);

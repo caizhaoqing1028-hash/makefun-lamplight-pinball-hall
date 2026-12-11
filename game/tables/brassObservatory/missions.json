@@ -1,5 +1,6 @@
 {
   "table": "BRASS OBSERVATORY",
+  "signature": "orreryAlignment",
   "lockRamp": "R",
   "lockRampName": "COMET RAMP",
   "lockBank": "orrery",

@@ -2,6 +2,7 @@
   "id": "abyssalLighthouse",
   "name": "ABYSSAL LIGHTHOUSE",
   "include": "sharedLowerPlayfield",
+  "lamp": [233, 312],
   "hardware": { "rail": "#c3ced3", "railWood": "#7a5634", "rubber": "#ff8a3a", "plastic": "#1f8aa1", "bumperBody": "#13697d", "bumperCap": "#ffd27a", "pocket": "#a9dce8" },
   "walls": [
     { "id": "orbitDeflectorLeft", "pts": [[20, 500], [50, 532]], "r": 4, "mat": "rubber" },

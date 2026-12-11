@@ -8,6 +8,7 @@ import { createBallSaveAndKickback } from './ballSaveAndKickback.js';
 import { createExtraBall } from './extraBall.js';
 import { createEndOfBallBonus } from './endOfBallBonus.js';
 import { createScoring } from './scoring.js';
+import { createSignature } from './tableSignatures.js';
 
 // The rule sheet of a table: what every switch scores, who gets the scoop when several rules
 // want it, and the flow of a game (serve, play, drain, bonus, next ball, game over).
@@ -29,7 +30,9 @@ export function createTableRules(session, sheet) {
   const save = createBallSaveAndKickback(session, session.saveSeconds);
   const extra = createExtraBall(session, scoring);
   const bonus = createEndOfBallBonus(session);
+  const signature = createSignature(session, scoring, sheet.signature);
   const listeners = [skill, ladder, lock, jackpots, combos, multiplier, save, extra, bonus];
+  if (signature) listeners.push(signature);
 
   st.ballNumber = 1;
   st.ballsTotal = session.ballsPerGame;
@@ -97,7 +100,7 @@ export function createTableRules(session, sheet) {
   }
 
   return {
-    scoring, ladder, lock, jackpots, combos, multiplier, skill, save, extra, bonus,
+    scoring, ladder, lock, jackpots, combos, multiplier, skill, save, extra, bonus, signature,
     start() {
       session.trough.serve();
       skill.arm();
@@ -135,6 +138,8 @@ export function createTableRules(session, sheet) {
       multiplier.update(dt);
       save.update(dt);
       lock.update(dt);
+      signature?.update(dt);
+      st.scoreFactor = signature?.scoreFactor?.() ?? 1;
       if (st.phase === 'bonus' && st.bonus) {
         st.bonus.t += dt;
         if (st.bonus.t > 3.4) {

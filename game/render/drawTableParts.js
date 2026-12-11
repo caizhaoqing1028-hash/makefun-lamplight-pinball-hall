@@ -209,3 +209,56 @@ export function drawPlunger(ctx, session, pal) {
     label(ctx, inBand ? 'SKILL' : `${Math.round(pull * 100)}%`, x - 4, top - 18, 8, inBand ? '#ffe14d' : pal.title, { glow: pal.glow });
   }
 }
+
+// The whirlpool disc: a turntable flush with the playfield, its spiral turning with the disc.
+export function drawWhirlpool(ctx, session, pal) {
+  const d = session.whirlpool;
+  if (!d) return;
+  ctx.save();
+  ctx.translate(d.x, d.y);
+  const water = ctx.createRadialGradient(0, 0, 2, 0, 0, d.r);
+  water.addColorStop(0, '#0a2a3a');
+  water.addColorStop(0.7, '#14506a');
+  water.addColorStop(1, '#2a8aa0');
+  ctx.fillStyle = water;
+  ctx.beginPath(); ctx.arc(0, 0, d.r, 0, Math.PI * 2); ctx.fill();
+  ctx.rotate(d.angle);
+  ctx.strokeStyle = 'rgba(200,250,255,0.55)';
+  ctx.lineWidth = 2.4;
+  for (let arm = 0; arm < 4; arm++) {
+    ctx.beginPath();
+    for (let k = 0; k <= 24; k++) {
+      const u = k / 24;
+      const a = arm * Math.PI / 2 + u * 2.6;
+      const rr = u * d.r * 0.95;
+      if (k === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+  ctx.strokeStyle = pal.rail;
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(d.x, d.y, d.r + 1.5, 0, Math.PI * 2); ctx.stroke();
+}
+
+// The ice cave magnet's plate: a frosted disc with a crystal ring, lit while it is armed.
+export function drawMagnetPlate(ctx, session) {
+  const m = session.magnet;
+  if (!m) return;
+  ctx.save();
+  const g = ctx.createRadialGradient(m.x, m.y, 2, m.x, m.y, m.r * 0.8);
+  g.addColorStop(0, 'rgba(230,250,255,0.9)');
+  g.addColorStop(1, 'rgba(120,200,240,0.15)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(m.x, m.y, m.r * 0.8, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = m.rest > 0 ? 'rgba(120,150,255,0.6)' : 'rgba(220,250,255,0.95)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + m.pulse * 0.4;
+    ctx.beginPath();
+    ctx.moveTo(m.x + Math.cos(a) * m.r * 0.3, m.y + Math.sin(a) * m.r * 0.3);
+    ctx.lineTo(m.x + Math.cos(a) * m.r * 0.85, m.y + Math.sin(a) * m.r * 0.85);
+    ctx.stroke();
+  }
+  ctx.restore();
+}

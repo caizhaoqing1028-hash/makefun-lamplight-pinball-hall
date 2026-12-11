@@ -11,6 +11,8 @@ import { buildRolloverLanes } from '../shots/rolloverLanes.js';
 import { buildSpinners } from '../shots/spinnerSpins.js';
 import { buildOrbits } from '../shots/orbitsAndLoops.js';
 import { buildScoops } from '../shots/scoopsAndSaucers.js';
+import { buildWhirlpool } from '../shots/whirlpoolDisc.js';
+import { buildMagnet } from '../shots/iceCaveMagnet.js';
 import { createPlungerAndTrough } from '../ball/plungerAndBallTrough.js';
 import { createCollisionWorld } from '../physics/collisionWorld.js';
 import { TUNING } from '../feel/tableTuning.js';
@@ -67,6 +69,9 @@ export function createTableInPlay({ layout, sheet, rng, tableName, ballsPerGame 
     orbits: buildOrbits(session),
     scoops: buildScoops(session),
   };
+  // Fields that act on a ball every substep while it rolls through them (a spinning disc, a magnet).
+  session.fields = [buildWhirlpool(session), buildMagnet(session)].filter(Boolean);
+  for (const f of session.fields) session.shots[f.kind ?? `field${session.fields.indexOf(f)}`] = f;
   session.trough = createPlungerAndTrough(session);
   session.nudge = createNudgeAndTilt(session);
   session.rules = createTableRules(session, sheet);
@@ -85,6 +90,7 @@ export function createTableInPlay({ layout, sheet, rng, tableName, ballsPerGame 
       const px = ball.x;
       const py = ball.y;
       stepBallWeight(ball, h, force, TUNING);
+      for (const field of session.fields) field.apply(ball, h);
       session.world.collideBall(ball);
       for (const f of session.flippers) {
         const hit = collideFlipper(f, ball);
