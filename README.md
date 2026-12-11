@@ -5,7 +5,7 @@
 [![reward](https://make.fun/badge/best-pinball-game-20261208-1600/caizhaoqing1028-hash/makefun-lamplight-pinball-hall/reward.svg)](https://make.fun/bounty/best-pinball-game-20261208-1600?utm_source=github&utm_medium=readme&utm_campaign=best-pinball-game-20261208-1600)
 
 An old pinball hall that lights up at night, with **five original tables** played in **real 3D** in the
-desktop browser with keyboard and mouse: **5 tables · 65 missions · 5 signature rules · 999 seeded challenges**.
+desktop browser with keyboard and mouse: **5 tables · 65 missions · 5 signature rules · 5 video modes · 60 trophies · 999 seeded challenges**.
 
 ![Koi Lantern Garden: Lantern Festival, three-ball multiball and a super jackpot](screenshots/1-cover.jpg)
 
@@ -41,6 +41,11 @@ Every table has its own layout, rule sheet with 13 missions and a wizard mode, c
   multiball (relit by every second jackpot), up to four balls at once.
 - **Mystery award**: every 40 spins of the spinner light MYSTERY at the scoop: double scoring, lock
   lit, ball save, big points, bonus X, kickback, a magna-save charge or, rarely, extra ball.
+- **Video mode**: completing the top lanes lights VIDEO MODE at the scoop. The table freezes with the
+  ball in the scoop while a 15-second catching game runs on the dot-matrix display, steered with the
+  flipper buttons: Koi Catch, Ice Fall, Jade Rain, Trawler and Starfall, one for each table.
+- **Trophies**: twelve feats on every table (sixty in the hall), kept in the browser, shown in each
+  table's trophy case on the menu.
 - **Magna-save**: hold N (or the middle mouse button) as a ball drops into the right outlane and a
   magnet catches it; let go to fling it back into play. Each catch spends a charge; completing the top
   lanes earns one back (three at most).
