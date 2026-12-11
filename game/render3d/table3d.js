@@ -17,7 +17,7 @@ export function createTable3D(renderer, theme, layout, art, width, height) {
   const ramps = buildRamps(layout, mats);
   const texture = createPlayfieldTexture(stage.renderer, theme, layout, art);
   const playfieldMat = new THREE.MeshPhysicalMaterial({ map: texture.map, emissiveMap: texture.glow, emissive: '#ffffff', emissiveIntensity: 1.1,
-    roughness: 0.55, clearcoat: 0.3, clearcoatRoughness: 0.18, envMapIntensity: 0.18 });
+    roughness: 0.55, clearcoat: 0.65, clearcoatRoughness: 0.07, envMapIntensity: 0.26 });
   decodeSrgbInShader(playfieldMat);
   const playfield = new THREE.Mesh(new THREE.PlaneGeometry(5, 10), playfieldMat);
   playfield.rotation.x = -Math.PI / 2;
@@ -97,6 +97,7 @@ export function createTable3D(renderer, theme, layout, art, width, height) {
     for (const cap of model.bumperCaps) {
       const b = session.shots.bumpers.bumpers.find((x) => x.id === cap.id);
       cap.mat.emissiveIntensity = 0.35 + (b ? b.flash * 3.2 : 0) + 0.12 * Math.sin(t * 3 + cap.cap.position.x * 9);
+      if (cap.glowMat) cap.glowMat.emissiveIntensity = 0.7 + (b ? b.flash * 5 : 0) + 0.25 * Math.sin(t * 4 + cap.cap.position.z * 7);
     }
     for (const r of ramps.lit) {
       const light = lights.get(`ramp:${r.id}`);

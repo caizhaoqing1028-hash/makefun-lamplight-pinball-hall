@@ -134,7 +134,13 @@ export function buildTableModel(theme, layout, mats) {
     dome.scale.y = 0.4;
     dome.position.copy(W(x, y, 25));
     group.add(dome);
-    bumperCaps.push({ id: bmp.id, mat: capMat, cap });
+    // A lit skirt round the bumper's base, glowing in the table's colour and flaring on every hit.
+    const glowMat = new THREE.MeshStandardMaterial({ color: '#111', emissive: theme.palette.bumperGlow ?? theme.palette.glow, emissiveIntensity: 0.6, roughness: 0.4 });
+    const skirt = new THREE.Mesh(new THREE.TorusGeometry((r + 1.5) * S, 1.6 * S, 10, 40), glowMat);
+    skirt.rotation.x = Math.PI / 2;
+    skirt.position.copy(W(x, y, 4));
+    group.add(skirt);
+    bumperCaps.push({ id: bmp.id, mat: capMat, cap, glowMat });
   }
 
   for (const sc of layout.scoops ?? []) ring(group, sc.x, sc.y, sc.r + 2, 2.2, 2, mats.chrome);
