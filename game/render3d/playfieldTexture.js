@@ -22,10 +22,12 @@ export function createPlayfieldTexture(renderer, theme, layout, art = {}) {
   glowCanvas.height = Math.round(base.height / 2);
   const gctx = glowCanvas.getContext('2d');
   const map = new THREE.CanvasTexture(canvas);
-  map.colorSpace = THREE.SRGBColorSpace;
+  // Repainted every frame, so it is uploaded as plain 8-bit colour (an sRGB texture format makes
+  // the browser copy a canvas the slow way, about 13 ms a frame); the playfield's shader decodes it.
+  map.colorSpace = THREE.NoColorSpace;
   map.anisotropy = renderer.capabilities.getMaxAnisotropy();
   const glow = new THREE.CanvasTexture(glowCanvas);
-  glow.colorSpace = THREE.SRGBColorSpace;
+  glow.colorSpace = THREE.NoColorSpace;
   const gi = giSpots(layout);
 
   return {

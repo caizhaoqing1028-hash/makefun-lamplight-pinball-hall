@@ -16,22 +16,23 @@ export function createTable3D(renderer, theme, layout, art, width, height) {
   const model = buildTableModel(theme, layout, mats);
   const ramps = buildRamps(layout, mats);
   const texture = createPlayfieldTexture(stage.renderer, theme, layout, art);
-  const playfield = new THREE.Mesh(
-    new THREE.PlaneGeometry(5, 10),
-    new THREE.MeshPhysicalMaterial({ map: texture.map, emissiveMap: texture.glow, emissive: '#ffffff', emissiveIntensity: 1.1,
-      roughness: 0.55, clearcoat: 0.3, clearcoatRoughness: 0.18, envMapIntensity: 0.18 }),
-  );
+  const playfieldMat = new THREE.MeshPhysicalMaterial({ map: texture.map, emissiveMap: texture.glow, emissive: '#ffffff', emissiveIntensity: 1.1,
+    roughness: 0.55, clearcoat: 0.3, clearcoatRoughness: 0.18, envMapIntensity: 0.18 });
+  decodeSrgbInShader(playfieldMat);
+  const playfield = new THREE.Mesh(new THREE.PlaneGeometry(5, 10), playfieldMat);
   playfield.rotation.x = -Math.PI / 2;
   playfield.receiveShadow = true;
   const decor = buildDecor(theme, layout);
   scene.add(playfield, model.group, ramps.group, decor.group);
 
   const giColor = theme.palette.gi ?? '#ffcf8a';
-  for (const [x, y] of giSpots(layout).filter((_, i) => i % 2 === 0)) {
+  const giLights = giSpots(layout).filter((_, i) => i % 2 === 0).map(([x, y]) => {
     const l = new THREE.PointLight(giColor, 0.28, 2.2, 2);
     l.position.copy(W(x, y, 40));
     scene.add(l);
-  }
+    return l;
+  });
+  scene.background = hallBackdrop(theme);
   const flashers = [[44, 52], [456, 52]].map(([x, y]) => {
     const l = new THREE.PointLight(theme.palette.flasher ?? '#ff3a3a', 0, 7, 1.6);
     l.position.copy(W(x, y, 90));
@@ -84,6 +85,15 @@ export function createTable3D(renderer, theme, layout, art, width, height) {
   function animate(session, lights, t, show) {
     moving.update(session, t);
     decor.update(session, lights, t);
+    // The cabinet's lamps join a table's party: every colour while the lantern festival runs, the
+    // greens and violets of the northern lights during the aurora.
+    const sig = session.state.signature;
+    const party = sig?.festival > 0 ? [0, 1] : sig?.aurora > 0 ? [0.3, 0.82] : null;
+    giLights.forEach((l, i) => {
+      if (party) l.color.setHSL(party[0] + (((t * 0.12 + i * 0.137) % 1) * (party[1] - party[0])), 0.9, 0.58);
+      else l.color.set(giColor);
+      l.intensity = party ? 0.5 : 0.28;
+    });
     for (const cap of model.bumperCaps) {
       const b = session.shots.bumpers.bumpers.find((x) => x.id === cap.id);
       cap.mat.emissiveIntensity = 0.35 + (b ? b.flash * 3.2 : 0) + 0.12 * Math.sin(t * 3 + cap.cap.position.x * 9);
@@ -99,4 +109,57 @@ export function createTable3D(renderer, theme, layout, art, width, height) {
       fl.dome.material.emissiveIntensity = show > 0 ? 4 : 0.3;
     }
   }
+}
+
+// The hall around the cabinet: a dark room in the table's own colours with lamps glowing out of
+// focus behind it, so the corners of the view are part of the place and not a black void.
+function hallBackdrop(theme) {
+  const pal = theme.palette;
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 512;
+  const g = c.getContext('2d');
+  const sky = g.createLinearGradient(0, 0, 0, 512);
+  sky.addColorStop(0, pal.bgPanel ?? '#140c06');
+  sky.addColorStop(0.55, pal.bg ?? '#060402');
+  sky.addColorStop(1, '#020101');
+  g.fillStyle = sky;
+  g.fillRect(0, 0, 256, 512);
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const colors = [pal.gi, pal.glow, pal.flasher, pal.hud2].filter(Boolean);
+  g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 34; i++) {
+    const x = rnd() * 256, y = rnd() * 300, r = 6 + rnd() * 22;
+    const col = colors[i % colors.length];
+    const blob = g.createRadialGradient(x, y, 0, x, y, r);
+    blob.addColorStop(0, col);
+    blob.addColorStop(0.6, col);
+    blob.addColorStop(1, 'rgba(0,0,0,0)');
+    g.globalAlpha = 0.08 + rnd() * 0.14;
+    g.fillStyle = blob;
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+// The printed playfield and its glow arrive as plain 8-bit textures holding sRGB colour; decode
+// them to linear light in the shader, exactly as an sRGB texture format would have.
+function decodeSrgbInShader(material) {
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>
+vec3 srgbDecode(vec3 c) {
+  return mix(pow(c * 0.9478672986 + 0.0521327014, vec3(2.4)), c * 0.0773993808, vec3(lessThanEqual(c, vec3(0.04045))));
+}`)
+      .replace('#include <map_fragment>', `#ifdef USE_MAP
+  vec4 sampledDiffuseColor = texture2D(map, vMapUv);
+  sampledDiffuseColor.rgb = srgbDecode(sampledDiffuseColor.rgb);
+  diffuseColor *= sampledDiffuseColor;
+#endif`)
+      .replace('#include <emissivemap_fragment>', `#ifdef USE_EMISSIVEMAP
+  totalEmissiveRadiance *= srgbDecode(texture2D(emissiveMap, vEmissiveMapUv).rgb);
+#endif`);
+  };
 }

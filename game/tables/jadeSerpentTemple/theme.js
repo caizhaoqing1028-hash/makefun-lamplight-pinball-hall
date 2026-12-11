@@ -2,6 +2,34 @@ import { artRandom, glow, label } from '../../render/canvasKit.js';
 
 // JADE SERPENT TEMPLE: a stepped temple deep in the jungle, its stones carved with a jade serpent
 // whose two ramps are its head and tail. Gold rails, jade plastics, red rubbers and fire.
+// A broad jungle leaf with its midrib and veins, growing from (x, y) along `angle` (0 = up).
+function drawLeaf(ctx, x, y, angle, len, w) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.fillStyle = 'rgba(0,15,5,0.35)';
+  ctx.beginPath(); ctx.moveTo(4, 4); ctx.bezierCurveTo(w + 4, -len * 0.25, w * 0.8 + 4, -len * 0.75, 4, -len + 4); ctx.bezierCurveTo(-w * 0.8 + 4, -len * 0.75, -w + 4, -len * 0.25, 4, 4); ctx.fill();
+  const g = ctx.createLinearGradient(-w, 0, w, 0);
+  g.addColorStop(0, '#14582a');
+  g.addColorStop(0.5, '#3fa04e');
+  g.addColorStop(1, '#14582a');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(w, -len * 0.25, w * 0.8, -len * 0.75, 0, -len); ctx.bezierCurveTo(-w * 0.8, -len * 0.75, -w, -len * 0.25, 0, 0); ctx.fill();
+  ctx.strokeStyle = 'rgba(200,255,190,0.4)';
+  ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -len * 0.95); ctx.stroke();
+  ctx.lineWidth = 0.7;
+  for (let k = 1; k < 9; k++) {
+    const yy = -len * k / 10;
+    const ww = w * Math.sin((Math.PI * k) / 10) * 0.9;
+    ctx.beginPath();
+    ctx.moveTo(0, yy); ctx.quadraticCurveTo(ww * 0.5, yy - len * 0.03, ww, yy - len * 0.07);
+    ctx.moveTo(0, yy); ctx.quadraticCurveTo(-ww * 0.5, yy - len * 0.03, -ww, yy - len * 0.07);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 export const theme = {
   id: 'jadeSerpentTemple',
   name: 'JADE SERPENT TEMPLE',
@@ -19,9 +47,9 @@ export const theme = {
   paintPlayfield(ctx) {
     const R = artRandom(41);
     const floor = ctx.createLinearGradient(0, 0, 0, 1000);
-    floor.addColorStop(0, '#1d4a2e');
-    floor.addColorStop(0.5, '#123321');
-    floor.addColorStop(1, '#081a10');
+    floor.addColorStop(0, '#2e6844');
+    floor.addColorStop(0.5, '#1d4a30');
+    floor.addColorStop(1, '#10301e');
     ctx.fillStyle = floor;
     ctx.fillRect(0, 0, 500, 1000);
     // Temple flagstones.
@@ -79,6 +107,18 @@ export const theme = {
     glow(ctx, 418, 98, 12, '#ff3a2a', 1);
     glow(ctx, 440, 112, 12, '#ff3a2a', 1);
     ctx.restore();
+    // A golden sun behind the mission ladder, its rays reaching out between the slings.
+    ctx.fillStyle = 'rgba(240,200,100,0.32)';
+    for (let i = 0; i < 28; i++) {
+      const a = (i / 28) * Math.PI * 2;
+      const a0 = a - 0.05, a1 = a + 0.05;
+      ctx.beginPath();
+      ctx.moveTo(233 + Math.cos(a0) * 80, 720 + Math.sin(a0) * 80);
+      ctx.lineTo(233 + Math.cos(a) * (i % 2 ? 98 : 108), 720 + Math.sin(a) * (i % 2 ? 98 : 108));
+      ctx.lineTo(233 + Math.cos(a1) * 80, 720 + Math.sin(a1) * 80);
+      ctx.closePath();
+      ctx.fill();
+    }
     // Gold glyph frame round the mission ladder.
     ctx.strokeStyle = 'rgba(230,198,110,0.55)';
     ctx.lineWidth = 3;
@@ -121,9 +161,29 @@ export const theme = {
         ctx.beginPath(); ctx.ellipse(x0 + Math.sin(y * 0.05) * 6 + 6, y, 7, 3, 0.6, 0, Math.PI * 2); ctx.fill();
       }
     }
+    // Jungle leaves crowding in at the foot of the table and up its sides.
+    for (const [x, y, a, len, w] of [[30, 1004, -0.45, 150, 34], [62, 1010, -0.05, 130, 30], [8, 930, -0.95, 110, 26],
+      [452, 1004, 0.45, 150, 34], [418, 1010, 0.08, 128, 30], [478, 930, 0.95, 110, 26], [26, 720, -1.2, 70, 17], [474, 700, 1.2, 70, 17]]) {
+      drawLeaf(ctx, x, y, a, len, w);
+    }
+    // A frieze of stepped pyramids in gold along the bottom edge.
+    ctx.save();
+    ctx.strokeStyle = 'rgba(235,195,110,0.55)';
+    ctx.lineWidth = 1.4;
+    for (let row = 0; row < 2; row++) {
+      const yb = 992 - row * 22;
+      ctx.beginPath();
+      for (let x = 0; x <= 500; x += 40) {
+        ctx.moveTo(x, yb);
+        for (let k = 0; k < 4; k++) { ctx.lineTo(x + 5 * k + 2, yb - 4 * k); ctx.lineTo(x + 5 * k + 5, yb - 4 * k); }
+        for (let k = 3; k >= 0; k--) { ctx.lineTo(x + 40 - 5 * k - 5, yb - 4 * k); ctx.lineTo(x + 40 - 5 * k - 2, yb - 4 * k + 4); }
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
     ctx.fillStyle = 'rgba(255,215,140,0.12)';
     ctx.fillRect(280, 98, 128, 66);
-    label(ctx, 'LIGHT J-A-D FOR BONUS X', 344, 174, 7, 'rgba(255,230,180,0.75)');
+    label(ctx, 'LIGHT J-A-D FOR BONUS X', 344, 174, 7, 'rgba(255,230,180,0.85)');
     label(ctx, 'GONG', 37, 378, 7, 'rgba(255,230,180,0.8)');
   },
 

@@ -16,6 +16,12 @@ function run(app, seconds, ai) {
   }
 }
 
+// A running mission most of the way done, so the HUD's progress bar shows a shot being chased.
+function showProgress(s) {
+  const m = s.rules.ladder.current();
+  if (s.state.mission.active && m) s.state.mission.progress = Math.max(s.state.mission.progress, Math.ceil(m.count * 0.7) - 1);
+}
+
 export async function stageScene(app, name, { openTable, showSelect, params, TABLES }) {
   const seed = Number(params.get('seed') ?? 3);
   const secs = Number(params.get('t') ?? 0);
@@ -49,6 +55,7 @@ export async function stageScene(app, name, { openTable, showSelect, params, TAB
     s.rules.lock.startMultiball();
     run(app, secs || 5.5, ai);
     s.rules.signature?.showcase?.();
+    showProgress(s);
     const [r0, r1] = s.layout.ramps;
     st.jackpot.lit = new Set([r0.id, r1.id]);
     st.jackpot.superLit = false;
@@ -97,6 +104,7 @@ export async function stageScene(app, name, { openTable, showSelect, params, TAB
     }
     run(app, secs || 6, ai);
     s.rules.signature?.showcase?.();
+    showProgress(s);
     const m = s.magnet;
     const ball = s.balls.find((b) => b.state === 'play');
     if (m && ball) {

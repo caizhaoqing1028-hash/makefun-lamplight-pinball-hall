@@ -600,9 +600,9 @@ def scene_koi():
     oc.size = 1.0
     oc.spatial_size = 50
     oc.resolution = 12
-    oc.wave_scale = 0.35
-    oc.choppiness = 0.4
-    oc.wind_velocity = 4
+    oc.wave_scale = 0.1
+    oc.choppiness = 0.2
+    oc.wind_velocity = 3
     oc.random_seed = 3
     pond.data.materials.append(mat('pondWater', srgb('#03101c'), rough=0.04, coat=1.0))
     bpy.ops.object.shade_smooth()
@@ -678,19 +678,31 @@ def scene_koi():
             add('primitive_uv_sphere_add', 'lotus', flower, radius=0.1, location=(x, y, 0.15))
     koiSkin = mat('koiOrange', srgb('#ff6a1a'), rough=0.3, coat=1.0)
     koiWhite = mat('koiWhite', srgb('#f6f0e6'), rough=0.3, coat=1.0)
-    # The leaping koi: an arched body in profile, orange with a white saddle, fins and a forked tail.
-    kx, ky, kz = -0.9, 1.6, 1.15
-    spine = [(kx - 1.0, ky, kz - 0.55), (kx - 0.5, ky, kz - 0.05), (kx, ky, kz + 0.12), (kx + 0.5, ky, kz + 0.0), (kx + 0.95, ky, kz - 0.35)]
-    tube('koiBody', spine, 0.3, koiSkin, taper=[0.35, 0.85, 1.0, 0.85, 0.55])
-    saddle = add('primitive_uv_sphere_add', 'koiSaddle', koiWhite, radius=0.24, location=(kx + 0.05, ky - 0.08, kz + 0.22))
-    saddle.scale = (1.6, 0.9, 0.6)
+    # The leaping koi, a kohaku: a white arched body with red patches along its back, broad
+    # pectoral fins, a dorsal fin and a forked tail, caught at the top of its leap.
+    kx, ky, kz = -1.0, 1.7, 1.25
+    sc = 1.3
+    spine = [(kx - 1.0 * sc, ky, kz - 0.55 * sc), (kx - 0.5 * sc, ky, kz - 0.05 * sc), (kx, ky, kz + 0.12 * sc),
+             (kx + 0.5 * sc, ky, kz + 0.0), (kx + 0.95 * sc, ky, kz - 0.35 * sc)]
+    tube('koiBody', spine, 0.3 * sc, koiWhite, taper=[0.3, 0.8, 1.0, 0.85, 0.5])
+    for (px, pz, r) in [(0.62, 0.04, 0.26), (0.05, 0.2, 0.3), (-0.5, 0.06, 0.22)]:
+        patch = add('primitive_uv_sphere_add', 'koiPatch', koiSkin, radius=r * sc, location=(kx + px * sc, ky - 0.02, kz + pz * sc))
+        patch.scale = (1.5, 1.08, 0.75)
+    dorsal = add('primitive_cone_add', 'koiDorsal', koiWhite, vertices=3, radius1=0.3 * sc, depth=0.08,
+                 location=(kx + 0.05 * sc, ky, kz + 0.42 * sc), rotation=(math.radians(90), 0, 0))
+    dorsal.scale = (1.6, 1, 0.6)
     for side in (-1, 1):
-        fin = add('primitive_cone_add', 'koiFin', koiSkin, vertices=3, radius1=0.22, depth=0.05, location=(kx + 0.35, ky + side * 0.28, kz - 0.18))
-        fin.rotation_euler = (math.radians(90), 0, math.radians(side * 30))
-    for k, ang in enumerate((-35, 35)):
-        tf = add('primitive_cone_add', 'koiTail', koiSkin, vertices=3, radius1=0.32, depth=0.5,
-                 location=(kx - 1.25, ky, kz - 0.65 + k * 0.1), rotation=(0, math.radians(200 + ang), 0))
-        tf.scale = (1, 0.15, 1)
+        fin = add('primitive_cone_add', 'koiFin', koiWhite, vertices=3, radius1=0.3 * sc, depth=0.04,
+                  location=(kx + 0.45 * sc, ky + side * 0.3 * sc, kz - 0.18 * sc))
+        fin.rotation_euler = (math.radians(90), math.radians(side * 25), math.radians(side * 35))
+    for k, ang in enumerate((-32, 32)):
+        tf = add('primitive_cone_add', 'koiTail', koiWhite, vertices=3, radius1=0.42 * sc, depth=0.62 * sc,
+                 location=(kx - 1.28 * sc, ky, kz - 0.7 * sc + k * 0.14), rotation=(0, math.radians(200 + ang), 0))
+        tf.scale = (1, 0.12, 1)
+    for side in (-1, 1):
+        add('primitive_uv_sphere_add', 'koiEye', mat('koiEye', srgb('#080808'), rough=0.2), radius=0.045 * sc,
+            location=(kx + 1.02 * sc, ky + side * 0.17 * sc, kz - 0.28 * sc))
+    light('POINT', 'koiKey', (kx + 0.8, ky - 1.8, kz + 1.4), 120, srgb('#ffd8b0'), size=0.4)
     for k in range(10):
         add('primitive_ico_sphere_add', 'splash', mat('splash', srgb('#d8eeff'), rough=0.1, transmission=0.6), subdivisions=1,
             radius=random.uniform(0.03, 0.08), location=(kx - 1.0 + random.uniform(-0.5, 0.5), ky + random.uniform(-0.3, 0.3), random.uniform(0.05, 0.6)))
