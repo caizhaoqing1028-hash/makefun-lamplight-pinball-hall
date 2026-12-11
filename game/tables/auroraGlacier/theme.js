@@ -3,6 +3,76 @@ import { artRandom, glow, label } from '../../render/canvasKit.js';
 // AURORA GLACIER: a climb up a glacier under the northern lights. Blue ice cracked into plates,
 // a summit ramp to the peak and a bobsled run, the ice cave magnet on the left and icicles to
 // break; spell A-U-R-O-R-A with the orbits and the sky lights up over the whole table.
+// A six-fold snowflake: three crossing arms, each with two pairs of side branches.
+function drawSnowflake(ctx, x, y, r) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = 'rgba(235,250,255,0.75)';
+  ctx.lineCap = 'round';
+  for (let k = 0; k < 6; k++) {
+    ctx.rotate(Math.PI / 3);
+    ctx.lineWidth = Math.max(1, r * 0.09);
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -r); ctx.stroke();
+    ctx.lineWidth = Math.max(0.8, r * 0.06);
+    for (const f of [0.45, 0.72]) {
+      ctx.beginPath();
+      ctx.moveTo(0, -r * f); ctx.lineTo(r * 0.22, -r * (f + 0.16));
+      ctx.moveTo(0, -r * f); ctx.lineTo(-r * 0.22, -r * (f + 0.16));
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+// A snowy pine seen from the front: dark tiers with snow on their tops.
+function drawPine(ctx, x, y, h) {
+  ctx.fillStyle = '#2a1a10';
+  ctx.fillRect(x - h * 0.04, y - h * 0.18, h * 0.08, h * 0.18);
+  for (let k = 0; k < 4; k++) {
+    const w = h * (0.42 - k * 0.08);
+    const ty = y - h * 0.15 - k * h * 0.2;
+    ctx.fillStyle = '#123a2a';
+    ctx.beginPath(); ctx.moveTo(x, ty - h * 0.32); ctx.lineTo(x + w, ty); ctx.lineTo(x - w, ty); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(240,250,255,0.9)';
+    ctx.beginPath(); ctx.moveTo(x, ty - h * 0.32); ctx.lineTo(x + w * 0.45, ty - h * 0.18); ctx.lineTo(x, ty - h * 0.2); ctx.lineTo(x - w * 0.45, ty - h * 0.18); ctx.closePath(); ctx.fill();
+  }
+}
+
+function drawCabin(ctx, x, y) {
+  ctx.fillStyle = '#4a2c18';
+  ctx.fillRect(x - 22, y - 18, 44, 22);
+  ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+  ctx.lineWidth = 1;
+  for (let k = 1; k < 5; k++) { ctx.beginPath(); ctx.moveTo(x - 22, y - 18 + k * 4.4); ctx.lineTo(x + 22, y - 18 + k * 4.4); ctx.stroke(); }
+  ctx.fillStyle = '#f2f8ff';
+  ctx.beginPath(); ctx.moveTo(x - 28, y - 16); ctx.lineTo(x, y - 36); ctx.lineTo(x + 28, y - 16); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#ffc070';
+  ctx.fillRect(x - 14, y - 12, 8, 7);
+  ctx.fillRect(x + 6, y - 12, 8, 7);
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  glow(ctx, x, y - 8, 30, '#ffb060', 0.35);
+  ctx.restore();
+}
+
+// An ice crystal: a long hexagonal prism with a pointed tip, pale with a bright edge.
+function drawCrystal(ctx, x, y, h, a) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(a);
+  const w = h * 0.16;
+  const g = ctx.createLinearGradient(-w, 0, w, 0);
+  g.addColorStop(0, 'rgba(120,200,240,0.85)');
+  g.addColorStop(0.5, 'rgba(225,250,255,0.95)');
+  g.addColorStop(1, 'rgba(90,170,220,0.85)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.moveTo(-w, 0); ctx.lineTo(-w, -h * 0.78); ctx.lineTo(0, -h); ctx.lineTo(w, -h * 0.78); ctx.lineTo(w, 0); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -h); ctx.stroke();
+  ctx.restore();
+}
+
 export const theme = {
   id: 'auroraGlacier',
   name: 'AURORA GLACIER',
@@ -21,9 +91,9 @@ export const theme = {
   paintPlayfield(ctx) {
     const R = artRandom(23);
     const ice = ctx.createLinearGradient(0, 0, 0, 1000);
-    ice.addColorStop(0, '#2a6a9a');
-    ice.addColorStop(0.45, '#163e64');
-    ice.addColorStop(1, '#081a30');
+    ice.addColorStop(0, '#3c88bc');
+    ice.addColorStop(0.45, '#22598a');
+    ice.addColorStop(1, '#10304e');
     ctx.fillStyle = ice;
     ctx.fillRect(0, 0, 500, 1000);
     // Cracked ice plates: random polygons, each a little lighter or darker.
@@ -67,6 +137,28 @@ export const theme = {
       ctx.ellipse(233, 470, 40 + i * 20, 20 + i * 12, 0, Math.PI, Math.PI * 2);
       ctx.stroke();
     }
+    // A range of snowy peaks painted behind the bumpers.
+    ctx.save();
+    ctx.globalAlpha = 0.5;
+    const peaks = [[60, 250], [120, 170], [170, 215], [235, 150], [300, 205], [350, 165], [420, 240]];
+    ctx.fillStyle = '#5a86b0';
+    ctx.beginPath(); ctx.moveTo(40, 270);
+    for (const [x, y] of peaks) ctx.lineTo(x, y);
+    ctx.lineTo(440, 270); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#eaf6ff';
+    for (let i = 1; i < peaks.length - 1; i++) {
+      const [x, y] = peaks[i];
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 18, y + 26); ctx.lineTo(x - 6, y + 20); ctx.lineTo(x + 4, y + 30); ctx.lineTo(x + 16, y + 22); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+    // Big six-fold snowflakes in the open ice.
+    for (const [x, y, r] of [[100, 330], [372, 350], [160, 112], [300, 560], [56, 600], [236, 470]].map(([x, y], i) => [x, y, [26, 22, 16, 14, 13, 11][i]])) {
+      drawSnowflake(ctx, x, y, r);
+    }
+    // A snowy pine wood with the lodge in the lower left corner, ice crystals in the lower right.
+    for (const [x, y, h] of [[28, 1000, 110], [70, 1010, 90], [6, 930, 80], [98, 990, 64]]) drawPine(ctx, x, y, h);
+    drawCabin(ctx, 52, 935);
+    for (const [x, y, h, a] of [[412, 1000, 110, -0.25], [436, 990, 80, 0.15], [392, 990, 70, -0.5], [446, 950, 60, 0.4], [372, 1000, 50, -0.7]]) drawCrystal(ctx, x, y, h, a);
     // Snow drifts along the bottom and the sides.
     ctx.fillStyle = 'rgba(235,250,255,0.18)';
     for (let i = 0; i < 26; i++) { ctx.beginPath(); ctx.ellipse(R() * 500, 940 + R() * 60, 30 + R() * 30, 8 + R() * 6, 0, 0, Math.PI * 2); ctx.fill(); }

@@ -362,6 +362,23 @@ def scene_lighthouse():
     light('POINT', 'lureLight', (-0.55, -1.3, 2.42), 380, srgb('#9ffff0'), size=0.25)
     light('AREA', 'rimDeep', (-1.6, 6.0, 1.5), 900, srgb('#3fd8ff'), size=4, target=(-1.6, 1.2, 0.2))
     light('AREA', 'moonFill', (-6, -4, 9), 700, srgb('#a8c0ff'), size=5, target=(2.6, 12, 5))
+    # The keeper's cottage at the foot of the tower, its window lit, and surf breaking on the reef.
+    whitewash = noisy_mat('whitewash', srgb('#c8c4b8'), srgb('#e8e2d2'), scale=12, rough=0.8, bump=0.2)
+    slate = mat('slate', srgb('#22282e'), rough=0.6)
+    cot = add('primitive_cube_add', 'cottage', whitewash, smooth=False, location=(4.3, 12.6, 1.35))
+    cot.scale = (0.7, 0.55, 0.42)
+    roof = add('primitive_cone_add', 'cottageRoof', slate, smooth=False, vertices=4, radius1=1.05, depth=0.6, location=(4.3, 12.6, 2.06), rotation=(0, 0, math.radians(45)))
+    roof.scale = (1.0, 0.8, 1.0)
+    win = add('primitive_cube_add', 'cottageWindow', emit_mat('cottageWindow', srgb('#ffc070'), 10), smooth=False, location=(4.0, 12.04, 1.4))
+    win.scale = (0.12, 0.01, 0.12)
+    foam = mat('foam', srgb('#e8f4ff'), rough=0.4, transmission=0.3)
+    rnd = random.Random(8)
+    for k in range(70):
+        a = rnd.uniform(0, math.tau)
+        r = rnd.uniform(2.4, 3.6)
+        add('primitive_ico_sphere_add', 'foam', foam, subdivisions=1, radius=rnd.uniform(0.04, 0.14),
+            location=(2.6 + math.cos(a) * r * 1.3, 12.0 + math.sin(a) * r * 0.8, rnd.uniform(0.05, 0.5)))
+    depth_of_field(16.0, 8)
 
 
 # ---------------------------------------------------------------- BRASS OBSERVATORY
@@ -480,6 +497,23 @@ def scene_observatory():
     # Brass gears in the foreground.
     for i, (x, y, z, r, rot) in enumerate([(-3.4, -2.5, 0.6, 1.5, 0.2), (3.2, -2.0, 0.4, 1.9, 0.5), (0.4, -3.5, -0.4, 1.0, 0.0)]):
         gear_mesh(f'gear{i}', r, 16 if r > 1.2 else 12, 0.3, brass, (x, y, z), (math.radians(80), 0, rot))
+    # A brass orrery on a pedestal in the foreground: tilted rings round a glowing sun, a planet on each.
+    ox, oy, oz = 2.4, 1.2, 1.9
+    add('primitive_cylinder_add', 'pedestal', brass, vertices=24, radius=0.12, depth=1.7, location=(ox, oy, oz - 0.9))
+    add('primitive_cylinder_add', 'pedestalFoot', brass, vertices=24, radius=0.45, depth=0.12, location=(ox, oy, oz - 1.75))
+    add('primitive_uv_sphere_add', 'orrerySun', emit_mat('orrerySun', srgb('#ffcf6a'), 14), radius=0.2, location=(ox, oy, oz))
+    light('POINT', 'orreryLight', (ox, oy - 0.3, oz + 0.1), 70, srgb('#ffc060'), size=0.2)
+    tilt = math.radians(68)
+    for k, (rr, col, pr) in enumerate([(0.42, '#c8a070', 0.05), (0.62, '#e0824a', 0.07), (0.84, '#5a8ad8', 0.08), (1.06, '#e8c890', 0.11), (1.3, '#7ad0c0', 0.09)]):
+        add('primitive_torus_add', 'orbitRing', brass, major_radius=rr, minor_radius=0.01, major_segments=64, minor_segments=6,
+            location=(ox, oy, oz), rotation=(tilt, 0, 0))
+        a = 0.6 + k * 1.25
+        px, py, pz = math.cos(a) * rr, math.sin(a) * rr * math.cos(tilt), math.sin(a) * rr * math.sin(tilt)
+        add('primitive_uv_sphere_add', 'orreryPlanet', mat(f'orreryPlanet{k}', srgb(col), rough=0.35, coat=0.5), radius=pr,
+            location=(ox + px, oy + py, oz + pz))
+        arm = add('primitive_cylinder_add', 'orreryArm', brass, vertices=6, radius=0.006, depth=rr, location=(ox + px / 2, oy + py / 2, oz + pz / 2))
+        arm.rotation_euler = Vector((0, 0, 1)).rotation_difference(Vector((px, py, pz))).to_euler()
+    depth_of_field(17.0, 8)
     haze((0, 10, 6), (24, 20, 10), 0.004, color=(0.8, 0.7, 1.0, 1))
 
 
