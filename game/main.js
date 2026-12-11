@@ -9,6 +9,8 @@ import { createHud } from './render/hudPanel.js';
 import { drawBigBanner } from './render/bigBanners.js';
 import { drawBonusTally } from './render/bonusTally.js';
 import { createParticles } from './render/particlesAndPopups.js';
+import { createRenderer } from './render3d/threeStage.js';
+import { createTable3D } from './render3d/table3d.js';
 import { drawTableSelect } from './screens/tableSelectScreen.js';
 import { drawGameOver } from './screens/gameOverScreen.js';
 import { createSynth } from './audio/synthSounds.js';
@@ -24,6 +26,15 @@ const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 canvas.width = 1280;
 canvas.height = 720;
+// The 3D table sits under the 2D layer in the middle of the screen, with panels either side.
+const canvas3d = document.getElementById('table3d');
+const PANEL = 340;
+let renderer3d = null;
+try {
+  renderer3d = createRenderer(canvas3d, 1280 - PANEL * 2, 720);
+} catch (err) {
+  console.warn('WebGL unavailable: the tables are drawn in 2.5D', err);
+}
 const params = new URLSearchParams(location.search);
 const synth = createSynth();
 const status = document.getElementById('status');
@@ -39,7 +50,16 @@ const views = new Map();
 async function viewFor(def, layout) {
   if (!views.has(def.id)) {
     const images = await def.images?.();
+    let table3d = null;
+    if (renderer3d) {
+      try {
+        table3d = createTable3D(renderer3d, def.theme, layout, images ?? {}, 1280 - PANEL * 2, 720);
+      } catch (err) {
+        console.warn('3D table failed, drawing it in 2.5D', err);
+      }
+    }
     views.set(def.id, {
+      table3d,
       renderer: createTableRenderer(def.theme, layout, images ?? {}),
       backglass: createBackglass(def.theme, images?.backglass),
       hud: createHud(def.theme),
@@ -216,21 +236,40 @@ function tick(dt) {
 }
 
 function draw() {
-  ctx.fillStyle = '#000';
-  ctx.fillRect(0, 0, 1280, 720);
+  const s = app.session;
+  const v = app.view;
+  const in3d = app.screen !== 'select' && s && v?.table3d;
+  canvas3d.style.display = in3d ? 'block' : 'none';
+  if (!in3d) {
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, 1280, 720);
+  }
   if (app.screen === 'select') {
     if (app.previews) drawTableSelect(ctx, app, TABLES, highScores);
     return;
   }
-  const s = app.session;
-  if (!s || !app.view) return;
-  const v = app.view;
+  if (!s || !v) return;
   const show = app.show > 0 ? (Math.sin(app.t * 30) > 0 ? 1 : 0) : 0;
-  v.renderer.draw(ctx, s, app.fx, app.t, app.shake, show);
-  v.backglass.draw(ctx, app.t, { challenge: app.challenge?.name });
-  v.hud.draw(ctx, s, app.t, { best: highScores(app.def.id), challenge: app.challenge?.name, target: app.challenge?.target });
+  const extra = { best: highScores(app.def.id), challenge: app.challenge?.name, target: app.challenge?.target };
+  if (in3d) {
+    v.table3d.draw(s, app.fx, app.t, show);
+    ctx.clearRect(0, 0, 1280, 720);
+    canvas3d.style.transform = `translate(${app.shake.x * 0.5}px, ${app.shake.y * 0.5}px)`;
+    v.backglass.draw(ctx, app.t, { challenge: app.challenge?.name }, PANEL);
+    // The HUD is laid out for a 380-wide panel; it is drawn narrowed into the 340 one.
+    ctx.save();
+    ctx.translate(1280 - PANEL, 0);
+    ctx.scale(PANEL / 380, 1);
+    ctx.translate(-900, 0);
+    v.hud.draw(ctx, s, app.t, extra);
+    ctx.restore();
+  } else {
+    v.renderer.draw(ctx, s, app.fx, app.t, app.shake, show);
+    v.backglass.draw(ctx, app.t, { challenge: app.challenge?.name });
+    v.hud.draw(ctx, s, app.t, extra);
+  }
   if (s.state.bonus) drawBonusTally(ctx, s, app.def.theme.palette, () => synth.play('bonusTick'));
-  else drawBigBanner(ctx, s, 640, 300);
+  else drawBigBanner(ctx, s, 640, in3d ? 400 : 300);
   if (app.screen === 'over') drawGameOver(ctx, app.over, app.def.theme, app.t);
 }
 

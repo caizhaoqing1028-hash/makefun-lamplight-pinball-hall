@@ -6,12 +6,17 @@
 <title>Lamplight Pinball Hall</title>
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
-  #game { position: absolute; inset: 0; margin: auto; width: 100vw; height: 56.25vw; max-height: 100vh; max-width: 177.78vh; display: block; touch-action: none; cursor: default; }
+  #cabinet { position: absolute; inset: 0; margin: auto; width: 100vw; height: 56.25vw; max-height: 100vh; max-width: 177.78vh; }
+  #game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: default; }
+  #table3d { position: absolute; left: 26.5625%; top: 0; width: 46.875%; height: 100%; display: none; }
   #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
 </head>
 <body>
-<canvas id="game" width="1280" height="720" aria-label="Lamplight Pinball Hall: three original pinball tables. Flippers on Z and M or the arrow keys or the mouse buttons, hold Space to plunge."></canvas>
+<div id="cabinet">
+<canvas id="table3d" width="600" height="720" aria-hidden="true"></canvas>
+<canvas id="game" width="1280" height="720" aria-label="Lamplight Pinball Hall: original pinball tables in 3D. Flippers on Z and M or the arrow keys or the mouse buttons, hold Space to plunge."></canvas>
+</div>
 <p id="status" role="status" aria-live="polite"></p>
 <script type="module" src="./main.js"></script>
 </body>

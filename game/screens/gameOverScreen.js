@@ -7,7 +7,7 @@ export function drawGameOver(ctx, over, theme, t) {
   const pal = theme.palette;
   ctx.save();
   ctx.fillStyle = 'rgba(0,0,0,0.55)';
-  ctx.fillRect(380, 0, 520, 720);
+  ctx.fillRect(340, 0, 600, 720);
   ctx.fillStyle = 'rgba(8,6,4,0.92)';
   roundRect(ctx, 430, 150, 420, 420, 16);
   ctx.fill();

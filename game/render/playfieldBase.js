@@ -12,6 +12,8 @@ export function paintPlayfieldBase(layout, theme, art = {}) {
   const ctx = canvas.getContext('2d');
   ctx.scale(RES, RES);
   const pal = theme.palette;
+  // Parts drawn elsewhere: by the rendered hardware image, or as real 3D models.
+  const solid = !!(art.hardware || art.skipParts);
 
   // Cabinet wood outside the playfield.
   const wood = ctx.createLinearGradient(0, 0, 500, 0);
@@ -75,7 +77,7 @@ export function paintPlayfieldBase(layout, theme, art = {}) {
     for (const s of layout.slings ?? []) theme.paintSlingDecal?.(ctx, s);
   }
   // Slingshot plastics: the triangle body, lit from inside.
-  for (const s of art.hardware ? [] : layout.slings ?? []) {
+  for (const s of solid ? [] : layout.slings ?? []) {
     ctx.beginPath();
     ctx.moveTo(s.a[0], s.a[1]); ctx.lineTo(s.b[0], s.b[1]); ctx.lineTo(s.c[0], s.c[1]); ctx.closePath();
     const g = ctx.createLinearGradient(s.b[0], s.a[1], s.c[0], s.c[1]);
@@ -90,16 +92,16 @@ export function paintPlayfieldBase(layout, theme, art = {}) {
   }
 
   // Steel rails and guides.
-  for (const w of art.hardware ? [] : layout.walls ?? []) {
+  for (const w of solid ? [] : layout.walls ?? []) {
     if (w.id === 'plungerFloor') continue;
     const pts = wallPoints(w);
     const isWood = w.mat === 'wood';
     rail(ctx, pts, (w.r ?? 4) * 2, isWood ? pal.railWood : (w.mat === 'plastic' ? pal.plasticEdge : pal.rail));
   }
-  for (const g of art.hardware ? [] : layout.oneWay ?? []) rail(ctx, [g.a, g.b], 4, pal.rail);
+  for (const g of solid ? [] : layout.oneWay ?? []) rail(ctx, [g.a, g.b], 4, pal.rail);
 
   // Rubber posts.
-  for (const post of art.hardware ? [] : layout.posts ?? []) {
+  for (const post of solid ? [] : layout.posts ?? []) {
     ctx.beginPath(); ctx.arc(post.x, post.y, post.r + 1.5, 0, Math.PI * 2);
     ctx.fillStyle = pal.rubber; ctx.fill();
     ctx.beginPath(); ctx.arc(post.x, post.y, post.r * 0.55, 0, Math.PI * 2);
