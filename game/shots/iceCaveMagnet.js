@@ -1,7 +1,7 @@
 // The ice cave: a magnet under the playfield. While it is armed, a ball rolling into its reach is
 // pulled toward its centre, frozen there for a moment, then thrown out toward one flipper or the
 // other. The magnet then rests for a few seconds before it can grab again.
-const PULL = 5200;     // units/s^2 at the centre, falling to nothing at the edge of its reach
+const PULL = 8200;     // units/s^2 at the centre, falling to nothing at the edge of its reach
 const HOLD = 1.0;
 const REST = 6;
 
@@ -22,7 +22,7 @@ export function buildMagnet(session) {
       const pull = PULL * (1 - d / m.r);
       ball.vx += (dx / d) * pull * h;
       ball.vy += (dy / d) * pull * h;
-      if (d < 9 && Math.hypot(ball.vx, ball.vy) < 800) {
+      if (d < 12 && Math.hypot(ball.vx, ball.vy) < 1100) {
         m.held = ball;
         m.holdLeft = HOLD;
         m.grabs++;

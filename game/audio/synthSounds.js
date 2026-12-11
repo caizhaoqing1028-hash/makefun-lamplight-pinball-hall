@@ -1,5 +1,6 @@
 // Every sound in the hall is synthesised with WebAudio: no sample files. Flipper coils thunk,
-// bumpers pop, slings snap, ramps sweep up, targets thud, and jackpots ring out in a chord.
+// bumpers pop, slings snap, ramps sweep up, targets thud, jackpots ring out in a chord, the pond
+// swirls and the ice cave magnet hums.
 export function createSynth() {
   let ac = null;
   let master = null;
@@ -96,6 +97,10 @@ export function createSynth() {
     gameOver: () => chord(262, [12, 7, 4, 0], 0.5, 'triangle', 0.16, 0.18),
     bonusTick: () => tone(1100, 0.04, 'square', 0.06),
     menu: () => tone(990, 0.06, 'square', 0.08),
+    // The table toys: the pond's whirlpool, the ice cave magnet's grab and throw.
+    whirl: () => { noise(0.3, 0.1, 650, 2.5); tone(260, 0.3, 'sine', 0.06, 520); },
+    magnetGrab: () => { tone(55, 0.7, 'sawtooth', 0.12, 110); tone(1760, 0.18, 'square', 0.05, 440); noise(0.2, 0.12, 4000, 3); },
+    magnetThrow: () => { noise(0.2, 0.3, 1400, 0.8); tone(520, 0.22, 'triangle', 0.12, 140); },
   };
 
   return {

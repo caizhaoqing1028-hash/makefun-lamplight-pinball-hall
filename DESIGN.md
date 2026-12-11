@@ -9,7 +9,7 @@
 | **BRASS OBSERVATORY** 黄铜天文台 | 蒸汽天文台、齿轮望远镜、行星仪 | 靛蓝 + 黄铜 | 行星轨道环、望远镜转盘（spinner）、星座灯组 |
 | **JADE SERPENT TEMPLE** 玉蛇神庙 | 丛林神庙、玉蛇、火盆 | 墨绿 + 金 + 火红 | 蛇形双坡道、神庙祭坛锁球、面具落靶 |
 
-封面数字：**3 TABLES · 39 MISSIONS · 999 SEEDED CHALLENGES**。
+封面数字：**5 TABLES · 65 MISSIONS · 999 SEEDED CHALLENGES**（后加锦鲤灯笼园、极光冰川两桌；每桌一条招牌规则）。
 
 ## 画面（1280×720 横屏三栏，填满画面）
 - 左栏 0–380：背板（backglass）——主题插画（Blender 渲染，失败则 Canvas 绘制）+ 大字标题 + 桌名 + 数字
