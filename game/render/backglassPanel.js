@@ -57,7 +57,7 @@ export function createBackglass(theme, image) {
 }
 
 // What the hall holds, as the plaque and the menu show it.
-export const HALL_COUNT = '3 TABLES · 39 MISSIONS';
+export const HALL_COUNT = '5 TABLES · 65 MISSIONS';
 
 function splitTitle(name) {
   const words = name.split(' ');

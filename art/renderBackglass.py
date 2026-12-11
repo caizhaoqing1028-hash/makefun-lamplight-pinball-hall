@@ -574,10 +574,327 @@ def scene_temple():
     haze((0, 10, 5), (30, 26, 10), 0.0025, color=(1.0, 0.85, 0.7, 1))
 
 
+# ---------------------------------------------------------------- KOI LANTERN GARDEN
+
+def flared_roof(name, material, loc, width, depth=0.35):
+    """A pagoda roof: a flattened four-sided cone whose corners turn up."""
+    r = add('primitive_cone_add', name, material, smooth=False, vertices=4, radius1=width, radius2=width * 0.18,
+            depth=depth, location=loc, rotation=(0, 0, math.radians(45)))
+    return r
+
+
+def scene_koi():
+    random.seed(21)
+    night_sky(srgb('#05061c'), srgb('#1c2a5a'), stars=1.1, strength=0.8)
+    camera((0, -10.5, 1.6), (0.2, 6.0, 4.0), lens=30)
+    moon = add('primitive_uv_sphere_add', 'moon', emit_mat('moonGlow', srgb('#f4f0dc'), 6), radius=2.3, location=(1.6, 40, 15))
+    ml = light('AREA', 'moonLight', (2, 34, 16), 2500, srgb('#c8d8ff'), size=10, target=(0, 6, 0))
+    ml.visible_glossy = False
+
+    # The pond: a gently rippled dark mirror.
+    bpy.ops.mesh.primitive_plane_add(size=2, location=(0, 0, 0))
+    pond = bpy.context.active_object
+    pond.name = 'pond'
+    oc = pond.modifiers.new('ripples', 'OCEAN')
+    oc.geometry_mode = 'GENERATE'
+    oc.size = 1.0
+    oc.spatial_size = 50
+    oc.resolution = 12
+    oc.wave_scale = 0.35
+    oc.choppiness = 0.4
+    oc.wind_velocity = 4
+    oc.random_seed = 3
+    pond.data.materials.append(mat('pondWater', srgb('#03101c'), rough=0.04, coat=1.0))
+    bpy.ops.object.shade_smooth()
+
+    # The red lacquer moon bridge arching over the water.
+    lacquer = mat('lacquer', srgb('#b81a2a'), rough=0.25, coat=0.8)
+    bridge = add('primitive_torus_add', 'bridge', lacquer, major_radius=3.2, minor_radius=0.22, major_segments=64,
+                 minor_segments=12, location=(0.4, 9.0, -0.6), rotation=(math.radians(90), 0, 0))
+    deck = add('primitive_torus_add', 'deck', mat('deckWood', srgb('#3a1a10'), rough=0.7), major_radius=3.0,
+               minor_radius=0.12, location=(0.4, 9.0, -0.75), rotation=(math.radians(90), 0, 0))
+    deck.scale = (1, 1, 6)
+    for k in range(11):
+        a = math.radians(20 + k * 14)
+        x, z = 0.4 + math.cos(a) * 3.2, -0.6 + math.sin(a) * 3.2
+        post = add('primitive_cylinder_add', 'rail', lacquer, vertices=8, radius=0.06, depth=0.7, location=(x, 9.0, z + 0.35))
+    rail = []
+    for k in range(24):
+        a = math.radians(18 + k * 6.2)
+        rail.append((0.4 + math.cos(a) * 3.2, 9.0, -0.6 + math.sin(a) * 3.2 + 0.7))
+    tube('handrail', rail, 0.05, lacquer)
+
+    # The pagoda on the far bank.
+    wall = mat('pagodaWall', srgb('#2a1a14'), rough=0.8)
+    roof = mat('pagodaRoof', srgb('#141a22'), metallic=0.3, rough=0.4)
+    window = emit_mat('pagodaWindow', srgb('#ffb060'), 10)
+    px, py = -3.2, 15.0
+    z = 0.0
+    for i in range(5):
+        w = 1.5 - i * 0.2
+        body = add('primitive_cube_add', f'tier{i}', wall, smooth=False, location=(px, py, z + 0.55))
+        body.scale = (w * 0.7, w * 0.7, 0.55)
+        win = add('primitive_cube_add', f'win{i}', window, smooth=False, location=(px, py - w * 0.7 - 0.01, z + 0.55))
+        win.scale = (w * 0.35, 0.02, 0.28)
+        flared_roof(f'roof{i}', roof, (px, py, z + 1.25), w * 1.45)
+        z += 1.35
+    add('primitive_cone_add', 'spire', mat('gold', srgb('#d8a84a'), metallic=1.0, rough=0.3), vertices=12, radius1=0.12, depth=1.4, location=(px, py, z + 0.6))
+    light('POINT', 'pagodaGlow', (px, py - 2.0, 2.5), 400, srgb('#ffa050'), size=0.6)
+
+    # Cherry trees in blossom.
+    bark = mat('cherryBark', srgb('#1a0c0c'), rough=0.9)
+    blossom = noisy_mat('blossom', srgb('#e85a9a'), srgb('#ffc8e0'), scale=8, rough=0.6, bump=0.3)
+    blossom.node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value = srgb('#ff6aa8')
+    blossom.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 0.35
+    for (x, y, h) in [(5.6, 12.0, 4.2), (-6.2, 8.0, 3.6), (7.0, 18.0, 5.0), (3.8, 20.0, 3.8)]:
+        add('primitive_cylinder_add', 'trunk', bark, vertices=10, radius=0.16, depth=h, location=(x, y, h / 2))
+        for k in range(4):
+            c = add('primitive_ico_sphere_add', 'bloom', blossom, subdivisions=2, radius=random.uniform(0.9, 1.5),
+                    location=(x + random.uniform(-1.0, 1.0), y + random.uniform(-0.6, 0.6), h + random.uniform(-0.3, 0.8)))
+            displace(c, 0.45, 0.4, subdiv=1)
+
+    # Paper lanterns strung across the garden.
+    paper = emit_mat('lanternPaper', srgb('#ff7a2a'), 9)
+    cap = mat('lanternCap', srgb('#1a0a08'), rough=0.6)
+    string = []
+    for k, x in enumerate([-4.4, -2.6, -0.8, 1.0, 2.8, 4.6]):
+        y = 3.8 + (k % 2) * 0.6
+        z = 4.3 - 0.35 * math.cos((x / 4.6) * math.pi / 2) - abs(x) * 0.05
+        string.append((x, y, z + 0.9 + 0.36))
+        z += 0.9
+        lan = add('primitive_uv_sphere_add', f'lantern{k}', paper, radius=0.22, location=(x, y, z))
+        lan.scale = (1, 1, 1.3)
+        add('primitive_cylinder_add', 'lanternCap', cap, vertices=12, radius=0.11, depth=0.06, location=(x, y, z + 0.31))
+        light('POINT', f'lanternLight{k}', (x, y - 0.1, z), 60, srgb('#ff8a3a'), size=0.3)
+    tube('lanternString', string, 0.012, cap)
+
+    # Lily pads and the koi, one leaping out under the moon.
+    pad = mat('lilyPad', srgb('#1a5a24'), rough=0.5)
+    flower = emit_mat('lotus', srgb('#ffb8d0'), 2.5)
+    for k in range(14):
+        x, y = random.uniform(-4.5, 4.5), random.uniform(0.5, 9)
+        p = add('primitive_cylinder_add', 'pad', pad, vertices=24, radius=random.uniform(0.25, 0.5), depth=0.03, location=(x, y, 0.06))
+        if k % 3 == 0:
+            add('primitive_uv_sphere_add', 'lotus', flower, radius=0.1, location=(x, y, 0.15))
+    koiSkin = mat('koiOrange', srgb('#ff6a1a'), rough=0.3, coat=1.0)
+    koiWhite = mat('koiWhite', srgb('#f6f0e6'), rough=0.3, coat=1.0)
+    # The leaping koi: an arched body in profile, orange with a white saddle, fins and a forked tail.
+    kx, ky, kz = -0.9, 1.6, 1.15
+    spine = [(kx - 1.0, ky, kz - 0.55), (kx - 0.5, ky, kz - 0.05), (kx, ky, kz + 0.12), (kx + 0.5, ky, kz + 0.0), (kx + 0.95, ky, kz - 0.35)]
+    tube('koiBody', spine, 0.3, koiSkin, taper=[0.35, 0.85, 1.0, 0.85, 0.55])
+    saddle = add('primitive_uv_sphere_add', 'koiSaddle', koiWhite, radius=0.24, location=(kx + 0.05, ky - 0.08, kz + 0.22))
+    saddle.scale = (1.6, 0.9, 0.6)
+    for side in (-1, 1):
+        fin = add('primitive_cone_add', 'koiFin', koiSkin, vertices=3, radius1=0.22, depth=0.05, location=(kx + 0.35, ky + side * 0.28, kz - 0.18))
+        fin.rotation_euler = (math.radians(90), 0, math.radians(side * 30))
+    for k, ang in enumerate((-35, 35)):
+        tf = add('primitive_cone_add', 'koiTail', koiSkin, vertices=3, radius1=0.32, depth=0.5,
+                 location=(kx - 1.25, ky, kz - 0.65 + k * 0.1), rotation=(0, math.radians(200 + ang), 0))
+        tf.scale = (1, 0.15, 1)
+    for k in range(10):
+        add('primitive_ico_sphere_add', 'splash', mat('splash', srgb('#d8eeff'), rough=0.1, transmission=0.6), subdivisions=1,
+            radius=random.uniform(0.03, 0.08), location=(kx - 1.0 + random.uniform(-0.5, 0.5), ky + random.uniform(-0.3, 0.3), random.uniform(0.05, 0.6)))
+    ring = add('primitive_torus_add', 'splashRing', mat('splashRing', srgb('#cfe8ff'), rough=0.1), major_radius=0.6, minor_radius=0.03, location=(kx - 1.05, ky, 0.03))
+    light('POINT', 'koiKey', (kx + 0.8, ky - 1.6, kz + 1.2), 90, srgb('#ffd0a0'), size=0.4)
+    for k in range(5):
+        x, y = random.uniform(-3.5, 3.5), random.uniform(1.5, 7)
+        kb = add('primitive_uv_sphere_add', 'swimmingKoi', koiSkin if k % 2 else koiWhite, radius=0.25, location=(x, y, -0.08))
+        kb.scale = (1.8, 0.6, 0.4)
+        kb.rotation_euler = (0, 0, random.uniform(0, math.pi))
+    light('AREA', 'warmFill', (0, -5, 5), 600, srgb('#ff9a6a'), size=6, target=(0, 6, 2))
+    haze((0, 8, 4), (16, 14, 6), 0.004, color=(0.9, 0.85, 1.0, 1))
+
+
+# ---------------------------------------------------------------- AURORA GLACIER
+
+def aurora_curtain(name, x0, x1, y, z, height, color, strength, phase):
+    """A curtain of the northern lights: a tall rippling sheet that glows at its foot and fades upward."""
+    import bmesh
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    cols = 60
+    rows = []
+    for i in range(cols + 1):
+        u = i / cols
+        x = x0 + (x1 - x0) * u
+        yy = y + math.sin(u * 7 + phase) * 2.2 + math.sin(u * 17 + phase) * 0.6
+        rows.append((bm.verts.new((x, yy, z)), bm.verts.new((x, yy + 1.2, z + height))))
+    for i in range(cols):
+        a, b = rows[i]
+        c, d = rows[i + 1]
+        bm.faces.new((a, c, d, b))
+    bm.to_mesh(me)
+    bm.free()
+    ob = link(bpy.data.objects.new(name, me))
+    m = bpy.data.materials.new(name + 'Mat')
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new('ShaderNodeOutputMaterial')
+    em = nt.nodes.new('ShaderNodeEmission')
+    em.inputs[0].default_value = color
+    em.inputs[1].default_value = strength
+    tr = nt.nodes.new('ShaderNodeBsdfTransparent')
+    mix = nt.nodes.new('ShaderNodeMixShader')
+    coord = nt.nodes.new('ShaderNodeTexCoord')
+    sep = nt.nodes.new('ShaderNodeSeparateXYZ')
+    nt.links.new(coord.outputs['Generated'], sep.inputs[0])
+    ramp = nt.nodes.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].position = 0.05
+    ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1)
+    ramp.color_ramp.elements[1].position = 0.85
+    ramp.color_ramp.elements[1].color = (1, 1, 1, 1)
+    noise = nt.nodes.new('ShaderNodeTexNoise')
+    noise.inputs['Scale'].default_value = 9
+    nt.links.new(coord.outputs['Generated'], noise.inputs['Vector'])
+    mul = nt.nodes.new('ShaderNodeMath')
+    mul.operation = 'ADD'
+    nt.links.new(sep.outputs['Z'], mul.inputs[0])
+    sc = nt.nodes.new('ShaderNodeMath')
+    sc.operation = 'MULTIPLY'
+    sc.inputs[1].default_value = 0.35
+    nt.links.new(noise.outputs['Fac'], sc.inputs[0])
+    nt.links.new(sc.outputs[0], mul.inputs[1])
+    wave = nt.nodes.new('ShaderNodeTexWave')
+    wave.wave_type = 'BANDS'
+    wave.bands_direction = 'X'
+    wave.inputs['Scale'].default_value = 7
+    wave.inputs['Distortion'].default_value = 1.5
+    nt.links.new(coord.outputs['Generated'], wave.inputs['Vector'])
+    streak = nt.nodes.new('ShaderNodeMath')
+    streak.operation = 'MULTIPLY_ADD'
+    streak.inputs[1].default_value = 0.45
+    nt.links.new(wave.outputs['Fac'], streak.inputs[0])
+    nt.links.new(mul.outputs[0], streak.inputs[2])
+    clamp = nt.nodes.new('ShaderNodeClamp')
+    nt.links.new(streak.outputs[0], clamp.inputs[0])
+    nt.links.new(clamp.outputs[0], ramp.inputs[0])
+    nt.links.new(ramp.outputs[0], mix.inputs[0])
+    nt.links.new(em.outputs[0], mix.inputs[1])
+    nt.links.new(tr.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], out.inputs[0])
+    ob.data.materials.append(m)
+    return ob
+
+
+def scene_glacier():
+    random.seed(33)
+    night_sky(srgb('#020514'), srgb('#0a2034'), stars=1.4, strength=0.7)
+    camera((0, -11.0, 1.4), (0, 8.0, 6.2), lens=28)
+    aurora_curtain('auroraGreen', -26, 26, 30, 13, 20, srgb('#3affa0'), 4, 0.0)
+    aurora_curtain('auroraTeal', -24, 24, 38, 18, 16, srgb('#3ac8ff'), 3, 1.7)
+    aurora_curtain('auroraViolet', -22, 22, 46, 22, 14, srgb('#b070ff'), 2.5, 3.1)
+    al = light('AREA', 'auroraLight', (0, 30, 18), 1200, srgb('#5affc0'), size=30, target=(0, 8, 2))
+    al.visible_glossy = False
+
+    ice = bpy.data.materials.new('glacierIce')
+    ice.use_nodes = True
+    ib = ice.node_tree.nodes['Principled BSDF']
+    ib.inputs['Base Color'].default_value = srgb('#a8dcf4')
+    ib.inputs['Roughness'].default_value = 0.22
+    ib.inputs['Subsurface Weight'].default_value = 0.6
+    ib.inputs['Subsurface Radius'].default_value = (0.3, 0.7, 1.4)
+    ib.inputs['Coat Weight'].default_value = 0.5
+    snow = noisy_mat('snow', srgb('#cfe0ee'), srgb('#ffffff'), scale=5, rough=0.85, bump=0.3)
+    # The mountain range: one height-field mesh, sharp peaks with snow above the ice line.
+    import bmesh
+    peaks = [(0.6, 22, 13, 4.2), (-6.8, 25, 9.5, 3.6), (7.4, 26, 10.5, 3.8), (-3.4, 19, 6.0, 2.6), (4.2, 19.5, 5.4, 2.4), (-12, 27, 7, 4), (12, 27, 7.5, 4)]
+    def height(x, y):
+        h = 0.0
+        for (px, py, ph, pr) in peaks:
+            d = math.hypot((x - px) / pr, (y - py) / (pr * 1.1))
+            h = max(h, ph * max(0.0, 1 - d) ** 1.25)
+        h += 0.35 * math.sin(x * 2.3 + y * 1.7) * math.sin(x * 1.1 - y * 2.9) * min(1, h / 3)
+        return h
+    me = bpy.data.meshes.new('range')
+    bm = bmesh.new()
+    nx, ny = 160, 60
+    grid = [[bm.verts.new((-22 + 44 * i / nx, 14 + 18 * j / ny, height(-22 + 44 * i / nx, 14 + 18 * j / ny) - 0.2)) for j in range(ny + 1)] for i in range(nx + 1)]
+    for i in range(nx):
+        for j in range(ny):
+            bm.faces.new((grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]))
+    bm.to_mesh(me)
+    bm.free()
+    rng_ob = link(bpy.data.objects.new('range', me))
+    for poly in me.polygons:
+        poly.use_smooth = True
+    rm = bpy.data.materials.new('rangeMat')
+    rm.use_nodes = True
+    rnt = rm.node_tree
+    rb = rnt.nodes['Principled BSDF']
+    rb.inputs['Roughness'].default_value = 0.35
+    rb.inputs['Subsurface Weight'].default_value = 0.3
+    geo = rnt.nodes.new('ShaderNodeNewGeometry')
+    sepz = rnt.nodes.new('ShaderNodeSeparateXYZ')
+    rnt.links.new(geo.outputs['Position'], sepz.inputs[0])
+    nz = rnt.nodes.new('ShaderNodeTexNoise')
+    nz.inputs['Scale'].default_value = 3
+    addz = rnt.nodes.new('ShaderNodeMath')
+    addz.operation = 'MULTIPLY_ADD'
+    addz.inputs[1].default_value = 2.2
+    rnt.links.new(nz.outputs['Fac'], addz.inputs[0])
+    rnt.links.new(sepz.outputs['Z'], addz.inputs[2])
+    mapz = rnt.nodes.new('ShaderNodeMapRange')
+    mapz.inputs['From Min'].default_value = 3.5
+    mapz.inputs['From Max'].default_value = 6.5
+    rnt.links.new(addz.outputs[0], mapz.inputs['Value'])
+    cr = rnt.nodes.new('ShaderNodeValToRGB')
+    cr.color_ramp.elements[0].color = srgb('#3a7aa8')
+    cr.color_ramp.elements[1].color = srgb('#f2f8ff')
+    rnt.links.new(mapz.outputs['Result'], cr.inputs[0])
+    rnt.links.new(cr.outputs[0], rb.inputs['Base Color'])
+    rng_ob.data.materials.append(rm)
+    light('SUN', 'starlight', (0, 0, 20), 2.2, srgb('#b8d0ff'), target=(0.4, 1, -0.6))
+
+    # The ground: rolling snow.
+    bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 10, 0))
+    ground = bpy.context.active_object
+    ground.data.materials.append(snow)
+    bpy.ops.object.shade_smooth()
+    displace(ground, 0.35, 3.0, subdiv=6)
+
+    # The ice cave: a dark arch of ice glowing blue inside, with icicles hanging from its lip.
+    cave = add('primitive_uv_sphere_add', 'caveMound', ice, radius=2.6, location=(-2.6, 7.0, 0.2))
+    cave.scale = (1.3, 1.0, 0.9)
+    displace(cave, 0.3, 0.8, subdiv=2)
+    mouth = add('primitive_uv_sphere_add', 'caveMouth', emit_mat('caveGlow', srgb('#3ac8ff'), 6), radius=1.1, location=(-2.6, 4.65, 0.55))
+    mouth.scale = (1.0, 0.25, 0.85)
+    light('POINT', 'caveLight', (-2.6, 4.0, 0.9), 450, srgb('#4ad8ff'), size=0.6)
+    for k in range(9):
+        x = -3.6 + k * 0.25
+        c = add('primitive_cone_add', 'icicle', ice, vertices=8, radius1=0.08, depth=random.uniform(0.35, 0.8),
+                location=(x, 4.5, 1.45 - random.uniform(0, 0.15)), rotation=(math.radians(180), 0, 0))
+
+    # The snow lodge on the right, its windows warm.
+    logs = mat('lodgeLogs', srgb('#3a2214'), rough=0.85)
+    lodge = add('primitive_cube_add', 'lodge', logs, smooth=False, location=(3.2, 8.0, 0.8))
+    lodge.scale = (1.3, 1.0, 0.8)
+    rf = add('primitive_cone_add', 'lodgeRoof', snow, smooth=False, vertices=4, radius1=2.1, depth=1.2, location=(3.2, 8.0, 2.2), rotation=(0, 0, math.radians(45)))
+    rf.scale = (1.0, 0.75, 1.0)
+    for wx in (2.7, 3.7):
+        w = add('primitive_cube_add', 'lodgeWindow', emit_mat('lodgeWindow', srgb('#ffb060'), 12), smooth=False, location=(wx, 6.98, 0.85))
+        w.scale = (0.22, 0.02, 0.22)
+    light('POINT', 'lodgeLight', (3.2, 6.4, 1.0), 220, srgb('#ffa050'), size=0.4)
+
+    # Pines dusted with snow.
+    pine = noisy_mat('pine', srgb('#03100c'), srgb('#123a2a'), scale=6, rough=0.8, bump=0.3)
+    for k in range(14):
+        side = -1 if k % 2 == 0 else 1
+        x, y = side * random.uniform(5.5, 12), random.uniform(2, 16)
+        h = random.uniform(2.4, 4.4)
+        for j in range(3):
+            add('primitive_cone_add', 'pineTier', pine if j < 2 else snow, vertices=10, radius1=h * (0.32 - j * 0.07), depth=h * 0.5,
+                location=(x, y, h * (0.3 + j * 0.25)))
+    light('AREA', 'coldFill', (-6, -6, 6), 900, srgb('#8ab8ff'), size=8, target=(0, 8, 2))
+    haze((0, 8, 2), (14, 8, 3), 0.004, color=(0.8, 0.95, 1.0, 1))
+
+
 SCENES = {
     'abyssalLighthouse': scene_lighthouse,
     'brassObservatory': scene_observatory,
     'jadeSerpentTemple': scene_temple,
+    'koiLanternGarden': scene_koi,
+    'auroraGlacier': scene_glacier,
 }
 
 if __name__ == '__main__':

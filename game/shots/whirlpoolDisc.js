@@ -1,8 +1,10 @@
 // A spinning disc set into the playfield (a turntable). Its surface turns at `speed` rad/s and a
 // ball rolling across it is dragged toward the surface's own velocity by friction: a slow ball
-// is swept round and flung off sideways, a fast one only curves. Every half second a ball spends
-// on the disc counts as a whirl for the rules.
+// is swept round and flung off sideways, a fast one only curves. Each pass across the disc counts
+// as a whirl for the rules (once the ball has ridden it for a moment), and so does every further
+// half second a ball stays on it.
 const GRIP = 1.7;   // 1/s: how strongly the surface pulls the ball's velocity toward its own
+const FIRST = 0.06; // s on the disc before a pass counts
 
 export function buildWhirlpool(session) {
   const def = session.layout.whirlpool;
@@ -24,11 +26,12 @@ export function buildWhirlpool(session) {
       const svy = disc.speed * dx;
       ball.vx += (svx - ball.vx) * GRIP * h;
       ball.vy += (svy - ball.vy) * GRIP * h;
-      const t = (disc.time.get(ball.id) ?? 0) + h;
-      if (t >= 0.5) {
+      const was = disc.time.get(ball.id);
+      const t = (was ?? -FIRST) + h;
+      if (t >= 0 && (was === undefined || was < 0 || t >= 0.5)) {
         disc.whirls++;
         session.emit('whirl', { x: disc.x, y: disc.y, ball });
-        disc.time.set(ball.id, 0);
+        disc.time.set(ball.id, t >= 0.5 ? 0 : t);
       } else disc.time.set(ball.id, t);
     },
     update(dt) {

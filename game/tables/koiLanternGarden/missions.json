@@ -1,0 +1,25 @@
+{
+  "table": "KOI LANTERN GARDEN",
+  "signature": "koiLanternFestival",
+  "lockRamp": "L",
+  "lockRampName": "MOON BRIDGE",
+  "lockBank": "lilies",
+  "relightAfterLock": false,
+  "multiballName": "THE KOI RISE",
+  "wizard": { "name": "WIZARD: THOUSAND LANTERN NIGHT", "desc": "EVERY SHOT 4,000,000 FOR 45 SECONDS", "seconds": 45, "shotValue": 4000000 },
+  "missions": [
+    { "name": "CROSS THE BRIDGE", "desc": "MAKE 2 MOON BRIDGE RAMPS", "event": "ramp", "id": "L", "count": 2, "time": 40, "award": 1500000 },
+    { "name": "CLIMB THE FALLS", "desc": "MAKE 2 WATERFALL RAMPS", "event": "ramp", "id": "R", "count": 2, "time": 40, "award": 1750000 },
+    { "name": "LILY HOPPER", "desc": "KNOCK DOWN 4 LILY PADS", "event": "drop", "bank": "lilies", "count": 4, "time": 45, "award": 2000000 },
+    { "name": "GARDEN PATH", "desc": "SHOOT 3 ORBITS", "event": "orbit", "count": 3, "time": 45, "award": 2250000 },
+    { "name": "STEPPING STONES", "desc": "HIT THE BUMPERS 20 TIMES", "event": "bumper", "count": 20, "time": 40, "award": 2500000 },
+    { "name": "WIND CHIMES", "desc": "SPIN THE CHIME 30 TIMES", "event": "spin", "count": 30, "time": 40, "award": 2750000 },
+    { "name": "PAPER LANTERNS", "desc": "HIT 8 L-A-N-T-E-R-N TARGETS", "event": "standup", "count": 8, "time": 45, "award": 3000000 },
+    { "name": "SWIM THE POND", "desc": "RIDE THE WHIRLPOOL 10 TIMES", "event": "whirl", "count": 10, "time": 45, "award": 3250000 },
+    { "name": "KOI LANES", "desc": "COMPLETE K-O-I TWICE", "event": "lanesComplete", "count": 2, "time": 50, "award": 3250000 },
+    { "name": "TWIN CURRENTS", "desc": "MAKE A 3-WAY COMBO", "event": "combo", "count": 2, "time": 45, "award": 3500000 },
+    { "name": "THROUGH THE GATE", "desc": "SINK THE MOON GATE TWICE", "event": "scoop", "count": 2, "time": 45, "award": 3750000 },
+    { "name": "SPRING RAIN", "desc": "CLEAR THE LILY PADS TWICE", "event": "bankComplete", "count": 2, "time": 60, "award": 4500000 },
+    { "name": "DRAGON GATE", "desc": "MAKE 6 RAMPS OR ORBITS", "event": "shot", "count": 6, "time": 60, "award": 6000000 }
+  ]
+}

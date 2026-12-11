@@ -1,0 +1,96 @@
+{
+  "id": "koiLanternGarden",
+  "name": "KOI LANTERN GARDEN",
+  "include": "sharedLowerPlayfield",
+  "hardware": { "rail": "#d8dde6", "railWood": "#3a1418", "rubber": "#fff1e2", "plastic": "#d02a3c", "bumperBody": "#24163e", "bumperCap": "#ffd2e2", "pocket": "#e8c070" },
+  "whirlpool": { "x": 233, "y": 392, "r": 40, "spin": 2.6 },
+  "walls": [
+    { "id": "orbitDeflectorLeft", "pts": [[20, 500], [50, 532]], "r": 4, "mat": "rubber" },
+    { "id": "orbitDeflectorRight", "pts": [[444, 500], [416, 532]], "r": 4, "mat": "rubber" },
+    { "id": "orbitInnerLeft", "pts": [[56, 480], [56, 250]], "r": 4, "mat": "metal" },
+    { "id": "orbitInnerLeftArc", "arc": [250, 250, 194, 180, 212], "seg": 8, "r": 4, "mat": "metal" },
+    { "id": "orbitInnerRight", "pts": [[410, 480], [410, 250]], "r": 4, "mat": "metal" },
+    { "id": "orbitInnerRightArc", "arc": [250, 250, 160, 342, 360], "seg": 6, "r": 4, "mat": "metal" },
+    { "id": "laneGuide1", "pts": [[284, 108], [284, 150]], "r": 4, "mat": "metal" },
+    { "id": "laneGuide2", "pts": [[324, 104], [324, 150]], "r": 4, "mat": "metal" },
+    { "id": "laneGuide3", "pts": [[364, 100], [364, 150]], "r": 4, "mat": "metal" },
+    { "id": "laneGuide4", "pts": [[404, 126], [404, 156]], "r": 4, "mat": "metal" },
+    { "id": "rampPocketL", "pts": [[92, 498], [92, 458], [120, 442], [148, 458], [148, 498]], "r": 4, "mat": "plastic" },
+    { "id": "rampPocketR", "pts": [[318, 474], [318, 434], [346, 418], [374, 434], [374, 474]], "r": 4, "mat": "plastic" }
+  ],
+  "posts": [
+    { "x": 284, "y": 152, "r": 5 }, { "x": 324, "y": 152, "r": 5 },
+    { "x": 364, "y": 152, "r": 5 }, { "x": 404, "y": 158, "r": 5 },
+    { "x": 56, "y": 482, "r": 6 }, { "x": 410, "y": 482, "r": 6 }
+  ],
+  "bumpers": [
+    { "id": "b1", "x": 236, "y": 206, "r": 22 },
+    { "id": "b2", "x": 184, "y": 268, "r": 22 },
+    { "id": "b3", "x": 290, "y": 270, "r": 22 }
+  ],
+  "dropBanks": [
+    { "id": "lilies", "name": "LILY PADS", "targets": [
+      { "a": [181, 584], "b": [199, 584] }, { "a": [202, 584], "b": [220, 584] }, { "a": [223, 584], "b": [241, 584] },
+      { "a": [244, 584], "b": [262, 584] }
+    ] }
+  ],
+  "standups": [
+    { "id": "s1", "label": "L", "a": [23, 540], "b": [23, 562] },
+    { "id": "s2", "label": "A", "a": [23, 568], "b": [23, 590] },
+    { "id": "s3", "label": "N", "a": [23, 596], "b": [23, 618] },
+    { "id": "s4", "label": "T", "a": [443, 545], "b": [443, 567] },
+    { "id": "s5", "label": "E", "a": [443, 571], "b": [443, 593] },
+    { "id": "s6", "label": "R", "a": [443, 597], "b": [443, 619] },
+    { "id": "s7", "label": "N", "a": [443, 623], "b": [443, 645] }
+  ],
+  "lanes": [
+    { "id": "top1", "group": "top", "label": "K", "x": 304, "y": 130, "r": 10 },
+    { "id": "top2", "group": "top", "label": "O", "x": 344, "y": 130, "r": 10 },
+    { "id": "top3", "group": "top", "label": "I", "x": 384, "y": 130, "r": 10 }
+  ],
+  "spinners": [
+    { "id": "chime", "name": "WIND CHIME", "a": [414, 395], "b": [444, 395] }
+  ],
+  "gates": [
+    { "id": "orbit:L", "a": [21, 445], "b": [52, 445], "dir": [0, -1] },
+    { "id": "orbit:R", "a": [414, 445], "b": [444, 445], "dir": [0, -1] }
+  ],
+  "ramps": [
+    { "id": "L", "name": "MOON BRIDGE", "mouth": { "a": [96, 490], "b": [144, 490] }, "dir": [0, -1], "minSpeed": 650,
+      "color": "#ffb0d0",
+      "path": [[120, 490, 0], [124, 420, 12], [132, 350, 22], [142, 290, 30], [134, 236, 34], [104, 210, 36], [74, 228, 34],
+               [60, 290, 30], [58, 380, 26], [58, 460, 22], [62, 545, 16], [70, 622, 10], [80, 676, 4]] },
+    { "id": "R", "name": "WATERFALL", "mouth": { "a": [322, 466], "b": [370, 466] }, "dir": [0, -1], "minSpeed": 650,
+      "color": "#7ae8ff",
+      "path": [[346, 466, 0], [350, 400, 12], [358, 330, 22], [370, 262, 30], [392, 214, 34], [420, 214, 34],
+               [432, 270, 30], [433, 360, 26], [425, 470, 22], [409, 560, 16], [394, 630, 10], [386, 676, 4]] }
+  ],
+  "scoops": [
+    { "id": "moongate", "name": "MOON GATE", "x": 221, "y": 500, "r": 15, "eject": [-240, 640] }
+  ],
+  "inserts": [
+    { "x": 120, "y": 532, "kind": "arrow", "angle": -90, "size": 16, "label": "BRIDGE", "light": "ramp:L" },
+    { "x": 346, "y": 508, "kind": "arrow", "angle": -90, "size": 16, "label": "FALLS", "light": "ramp:R" },
+    { "x": 37, "y": 488, "kind": "arrow", "angle": -90, "size": 12, "label": "", "light": "orbit:L" },
+    { "x": 429, "y": 520, "kind": "arrow", "angle": -90, "size": 12, "label": "", "light": "orbit:R" },
+    { "x": 221, "y": 545, "kind": "arrow", "angle": -90, "size": 12, "label": "GATE", "light": "scoop" },
+    { "x": 106, "y": 566, "kind": "round", "size": 7, "label": "", "light": "lock:1" },
+    { "x": 120, "y": 578, "kind": "round", "size": 7, "label": "", "light": "lock:2" },
+    { "x": 134, "y": 566, "kind": "round", "size": 7, "label": "", "light": "lock:3" },
+    { "x": 120, "y": 600, "kind": "text", "size": 8, "label": "LOCK", "light": "lockLit" },
+    { "x": 190, "y": 634, "kind": "round", "size": 10, "label": "2X", "light": "mult:2" },
+    { "x": 217, "y": 640, "kind": "round", "size": 10, "label": "3X", "light": "mult:3" },
+    { "x": 249, "y": 640, "kind": "round", "size": 10, "label": "4X", "light": "mult:4" },
+    { "x": 276, "y": 634, "kind": "round", "size": 10, "label": "5X", "light": "mult:5" },
+    { "x": 233, "y": 720, "kind": "ladder", "size": 48, "label": "MISSIONS", "light": "mission" },
+    { "x": 233, "y": 802, "kind": "round", "size": 11, "label": "EB", "light": "eb" },
+    { "x": 34, "y": 551, "kind": "round", "size": 6, "label": "", "light": "standup:s1" },
+    { "x": 34, "y": 579, "kind": "round", "size": 6, "label": "", "light": "standup:s2" },
+    { "x": 34, "y": 607, "kind": "round", "size": 6, "label": "", "light": "standup:s3" },
+    { "x": 432, "y": 556, "kind": "round", "size": 6, "label": "", "light": "standup:s4" },
+    { "x": 432, "y": 582, "kind": "round", "size": 6, "label": "", "light": "standup:s5" },
+    { "x": 432, "y": 608, "kind": "round", "size": 6, "label": "", "light": "standup:s6" },
+    { "x": 432, "y": 634, "kind": "round", "size": 6, "label": "", "light": "standup:s7" },
+    { "x": 222, "y": 604, "kind": "text", "size": 8, "label": "LILY PADS", "light": "bank:lilies" }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "id": "auroraGlacier",
+  "name": "AURORA GLACIER",
+  "include": "sharedLowerPlayfield",
+  "hardware": {"rail": "#cfe6f5", "railWood": "#1c2a3a", "rubber": "#9ff0ff", "plastic": "#2ab8e0", "bumperBody": "#173a5a", "bumperCap": "#e6fbff", "pocket": "#bfe8ff"},
+  "magnet": {"x": 128, "y": 404, "r": 48},
+  "walls": [
+    {"id": "orbitDeflectorLeft", "pts": [[20, 500], [50, 532]], "r": 4, "mat": "rubber"},
+    {"id": "orbitDeflectorRight", "pts": [[444, 500], [416, 532]], "r": 4, "mat": "rubber"},
+    {"id": "orbitInnerLeft", "pts": [[56, 480], [56, 250]], "r": 4, "mat": "metal"},
+    {"id": "orbitInnerLeftArc", "arc": [250, 250, 194, 180, 212], "seg": 8, "r": 4, "mat": "metal"},
+    {"id": "orbitInnerRight", "pts": [[410, 480], [410, 250]], "r": 4, "mat": "metal"},
+    {"id": "orbitInnerRightArc", "arc": [250, 250, 160, 342, 360], "seg": 6, "r": 4, "mat": "metal"},
+    {"id": "laneGuide1", "pts": [[284, 108], [284, 150]], "r": 4, "mat": "metal"},
+    {"id": "laneGuide2", "pts": [[324, 104], [324, 150]], "r": 4, "mat": "metal"},
+    {"id": "laneGuide3", "pts": [[364, 100], [364, 150]], "r": 4, "mat": "metal"},
+    {"id": "laneGuide4", "pts": [[404, 126], [404, 156]], "r": 4, "mat": "metal"},
+    {"id": "rampPocketC", "pts": [[203, 438], [203, 398], [233, 382], [263, 398], [263, 438]], "r": 4, "mat": "plastic"},
+    {"id": "rampPocketR", "pts": [[314, 478], [314, 438], [344, 422], [374, 438], [374, 478]], "r": 4, "mat": "plastic"}
+  ],
+  "posts": [
+    {"x": 284, "y": 152, "r": 5},
+    {"x": 324, "y": 152, "r": 5},
+    {"x": 364, "y": 152, "r": 5},
+    {"x": 404, "y": 158, "r": 5},
+    {"x": 56, "y": 482, "r": 6},
+    {"x": 410, "y": 482, "r": 6}
+  ],
+  "bumpers": [
+    {"id": "b1", "x": 132, "y": 236, "r": 24},
+    {"id": "b2", "x": 196, "y": 206, "r": 24},
+    {"id": "b3", "x": 170, "y": 292, "r": 24}
+  ],
+  "dropBanks": [
+    {"id": "icicles", "name": "ICICLES", "targets": [{"a": [300, 344], "b": [320, 336]}, {"a": [324, 334], "b": [344, 326]}, {"a": [348, 324], "b": [368, 316]}, {"a": [372, 314], "b": [392, 306]}]}
+  ],
+  "standups": [
+    {"id": "s1", "label": "Y", "a": [23, 516], "b": [23, 540]},
+    {"id": "s2", "label": "E", "a": [23, 550], "b": [23, 574]},
+    {"id": "s3", "label": "T", "a": [23, 584], "b": [23, 608]},
+    {"id": "s4", "label": "I", "a": [23, 618], "b": [23, 636]}
+  ],
+  "lanes": [
+    {"id": "top1", "group": "top", "label": "I", "x": 304, "y": 130, "r": 10},
+    {"id": "top2", "group": "top", "label": "C", "x": 344, "y": 130, "r": 10},
+    {"id": "top3", "group": "top", "label": "E", "x": 384, "y": 130, "r": 10}
+  ],
+  "spinners": [
+    {"id": "wind", "name": "WIND SPINNER", "a": [414, 395], "b": [444, 395]}
+  ],
+  "gates": [
+    {"id": "orbit:L", "a": [21, 445], "b": [52, 445], "dir": [0, -1]},
+    {"id": "orbit:R", "a": [414, 445], "b": [444, 445], "dir": [0, -1]}
+  ],
+  "ramps": [
+    {"id": "C", "name": "SUMMIT", "mouth": {"a": [207, 430], "b": [259, 430]}, "dir": [0, -1], "minSpeed": 650, "color": "#b8f4ff", "path": [[233, 430, 0], [233, 360, 12], [228, 290, 22], [214, 236, 30], [182, 196, 34], [134, 186, 36], [94, 206, 34], [72, 252, 30], [62, 330, 26], [60, 430, 22], [62, 530, 16], [70, 620, 10], [80, 676, 4]]},
+    {"id": "R", "name": "BOBSLED", "mouth": {"a": [318, 470], "b": [370, 470]}, "dir": [0, -1], "minSpeed": 650, "color": "#7affc8", "path": [[344, 470, 0], [350, 400, 12], [362, 320, 22], [372, 252, 30], [392, 208, 34], [420, 214, 34], [432, 270, 30], [433, 360, 26], [425, 470, 22], [409, 560, 16], [394, 630, 10], [386, 676, 4]]}
+  ],
+  "scoops": [
+    {"id": "lodge", "name": "SNOW LODGE", "x": 290, "y": 258, "r": 15, "eject": [-420, 560]}
+  ],
+  "inserts": [
+    {"x": 233, "y": 472, "kind": "arrow", "angle": -90, "size": 16, "label": "SUMMIT", "light": "ramp:C"},
+    {"x": 344, "y": 512, "kind": "arrow", "angle": -90, "size": 16, "label": "SLED", "light": "ramp:R"},
+    {"x": 37, "y": 488, "kind": "arrow", "angle": -90, "size": 12, "label": "", "light": "orbit:L"},
+    {"x": 429, "y": 520, "kind": "arrow", "angle": -90, "size": 12, "label": "", "light": "orbit:R"},
+    {"x": 282, "y": 300, "kind": "arrow", "angle": -100, "size": 12, "label": "LODGE", "light": "scoop"},
+    {"x": 318, "y": 382, "kind": "round", "size": 7, "label": "", "light": "lock:1"},
+    {"x": 342, "y": 374, "kind": "round", "size": 7, "label": "", "light": "lock:2"},
+    {"x": 366, "y": 366, "kind": "round", "size": 7, "label": "", "light": "lock:3"},
+    {"x": 342, "y": 396, "kind": "text", "size": 8, "label": "LOCK", "light": "lockLit"},
+    {"x": 190, "y": 548, "kind": "round", "size": 10, "label": "2X", "light": "mult:2"},
+    {"x": 217, "y": 556, "kind": "round", "size": 10, "label": "3X", "light": "mult:3"},
+    {"x": 249, "y": 556, "kind": "round", "size": 10, "label": "4X", "light": "mult:4"},
+    {"x": 276, "y": 548, "kind": "round", "size": 10, "label": "5X", "light": "mult:5"},
+    {"x": 233, "y": 680, "kind": "ladder", "size": 50, "label": "MISSIONS", "light": "mission"},
+    {"x": 233, "y": 790, "kind": "round", "size": 11, "label": "EB", "light": "eb"},
+    {"x": 34, "y": 528, "kind": "round", "size": 6, "label": "", "light": "standup:s1"},
+    {"x": 34, "y": 562, "kind": "round", "size": 6, "label": "", "light": "standup:s2"},
+    {"x": 34, "y": 596, "kind": "round", "size": 6, "label": "", "light": "standup:s3"},
+    {"x": 34, "y": 627, "kind": "round", "size": 6, "label": "", "light": "standup:s4"},
+    {"x": 346, "y": 296, "kind": "text", "size": 8, "label": "ICICLES", "light": "bank:icicles"}
+  ]
+}

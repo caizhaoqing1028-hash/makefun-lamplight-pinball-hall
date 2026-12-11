@@ -2,11 +2,23 @@ import { createPerspective } from '../render/perspectiveTable.js';
 import { label, roundRect, withAlpha, FONT_BODY } from '../render/canvasKit.js';
 import { formatScore } from '../rules/scoring.js';
 
-// The hall's front: the three tables side by side, each with its own demo game running, the
-// chosen table's backglass on the left and its mission ladder and high scores on the right.
+// The hall's front: the tables on a carousel, each with its own demo game running. The chosen
+// table stands in the middle at full size and its neighbours step back on either side; the
+// chosen table's backglass is on the left and its mission ladder and high scores on the right.
 // Up and down switch between a classic game and a seeded challenge.
-const cardViews = [0, 1, 2].map((i) => createPerspective({ centerX: 470 + i * 170, bottomY: 452, topY: 96, nearScale: 0.305, k: 0.26 }));
+const SLOTS = [
+  { dx: 0, nearScale: 0.33, topY: 92, bottomY: 452, font: 15 },
+  { dx: 143, nearScale: 0.2, topY: 196, bottomY: 432, font: 11 },
+  { dx: 222, nearScale: 0.118, topY: 262, bottomY: 420, font: 8 },
+];
 const still = { x: 0, y: 0 };
+
+function slotOf(i, sel, n) {
+  let d = i - sel;
+  if (d > n / 2) d -= n;
+  if (d < -n / 2) d += n;
+  return d;
+}
 
 export function drawTableSelect(ctx, app, tables, highScores) {
   const t = app.t;
@@ -20,29 +32,41 @@ export function drawTableSelect(ctx, app, tables, highScores) {
   ctx.fillStyle = bg;
   ctx.fillRect(380, 0, 520, 720);
   label(ctx, 'CHOOSE YOUR TABLE', 640, 34, 30, '#ffe3a6', { glow: '#ff9a1f', blur: 16 });
-  label(ctx, app.mode === 'challenge' ? 'SEEDED CHALLENGE' : 'CLASSIC GAME · 3 BALLS', 640, 66, 15, '#d8c7a4', { font: FONT_BODY });
+  label(ctx, app.mode === 'challenge' ? 'SEEDED CHALLENGE' : `CLASSIC GAME · 3 BALLS · TABLE ${sel + 1} OF ${app.previews.length}`, 640, 66, 15, '#d8c7a4', { font: FONT_BODY });
 
-  app.previews.forEach((p, i) => {
-    const view = cardViews[i] ?? cardViews[0];
-    const cx = view.centerX;
+  const n = app.previews.length;
+  const order = app.previews.map((p, i) => ({ p, i, d: slotOf(i, sel, n) })).sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
+  for (const { p, i, d } of order) {
+    const slot = SLOTS[Math.min(2, Math.abs(d))];
+    const cx = 640 + Math.sign(d) * slot.dx;
+    const view = createPerspective({ centerX: cx, bottomY: slot.bottomY, topY: slot.topY, nearScale: slot.nearScale, k: 0.26 });
     const active = i === sel;
+    const half = 250 * slot.nearScale + 8;
+    const top = slot.topY - 8;
+    const bottom = active ? 556 : slot.bottomY + 46;
     ctx.save();
-    ctx.fillStyle = active ? withAlpha(p.def.theme.palette.glow, 0.22) : 'rgba(0,0,0,0.35)';
-    roundRect(ctx, cx - 82, 86, 164, 470, 12);
+    ctx.fillStyle = active ? withAlpha(p.def.theme.palette.glow, 0.22) : 'rgba(0,0,0,0.55)';
+    roundRect(ctx, cx - half, top, half * 2, bottom - top, active ? 12 : 8);
     ctx.fill();
-    ctx.strokeStyle = active ? p.def.theme.palette.glow : 'rgba(255,255,255,0.15)';
+    ctx.strokeStyle = active ? p.def.theme.palette.glow : withAlpha(p.def.theme.palette.glow, 0.35);
     ctx.lineWidth = active ? 3 : 1;
     ctx.stroke();
     ctx.restore();
     p.view.renderer.draw(ctx, p.session, p.fx, t, still, 0, view);
     const words = p.def.theme.name.split(' ');
-    label(ctx, words[0], cx, 478, 15, active ? '#ffffff' : '#cfc2a8', { maxWidth: 150 });
-    label(ctx, words.slice(1).join(' '), cx, 497, 15, active ? '#ffffff' : '#cfc2a8', { maxWidth: 150 });
-    label(ctx, `${p.sheet.missions.length} MISSIONS`, cx, 520, 13, p.def.theme.palette.hud2, { font: FONT_BODY });
-    const best = highScores(p.def.id)[0];
-    label(ctx, best ? formatScore(best.score) : '', cx, 540, 12, '#bdb3a0', { font: FONT_BODY });
-    if (active) label(ctx, '▲', cx, 566 + Math.sin(t * 6) * 3, 16, p.def.theme.palette.glow);
-  });
+    const color = active ? '#ffffff' : '#cfc2a8';
+    if (active) {
+      label(ctx, words[0], cx, 478, 15, color, { maxWidth: 150 });
+      label(ctx, words.slice(1).join(' '), cx, 497, 15, color, { maxWidth: 150 });
+      label(ctx, `${p.sheet.missions.length} MISSIONS`, cx, 520, 13, p.def.theme.palette.hud2, { font: FONT_BODY });
+      const best = highScores(p.def.id)[0];
+      label(ctx, best ? formatScore(best.score) : '', cx, 540, 12, '#bdb3a0', { font: FONT_BODY });
+      label(ctx, '▲', cx, 566 + Math.sin(t * 6) * 3, 16, p.def.theme.palette.glow);
+    } else {
+      label(ctx, words[0], cx, slot.bottomY + 16, slot.font, color, { maxWidth: half * 2 - 6 });
+      label(ctx, words.slice(1).join(' '), cx, slot.bottomY + 16 + slot.font * 1.3, slot.font, color, { maxWidth: half * 2 - 6 });
+    }
+  }
 
   // Mode and challenge picker.
   ctx.fillStyle = 'rgba(0,0,0,0.55)';
@@ -55,7 +79,7 @@ export function drawTableSelect(ctx, app, tables, highScores) {
     label(ctx, app.challengePreview.name, 640, 640, 20, '#ffffff', { glow: pal.glow, blur: 8 });
     label(ctx, `7 DEALT MISSIONS · BEAT ${formatScore(app.challengePreview.target)}`, 640, 664, 13, '#d8c7a4', { font: FONT_BODY });
   } else {
-    label(ctx, '3 TABLES · 39 MISSIONS · 999 SEEDED CHALLENGES', 640, 645, 16, '#ffffff', { font: FONT_BODY });
+    label(ctx, '5 TABLES · 65 MISSIONS · 999 SEEDED CHALLENGES', 640, 645, 16, '#ffffff', { font: FONT_BODY });
   }
   label(ctx, `◀ ▶ ${classic ? 'TABLE' : 'CHALLENGE'}    ▲ ▼ MODE    ENTER PLAY`, 640, 690,
     13, Math.sin(t * 4) > 0 ? '#ffd27a' : '#9c8150', { font: FONT_BODY });

@@ -43,8 +43,8 @@ export function buildMagnet(session) {
       m.rest = REST;
       ball.state = 'play';
       const side = session.rng() < 0.5 ? -1 : 1;
-      ball.vx = side * (300 + session.rng() * 200);
-      ball.vy = 560 + session.rng() * 160;
+      ball.vx = side * (220 + session.rng() * 160);
+      ball.vy = 380 + session.rng() * 120;
       m.cooldown.set(ball.id, 1);
       session.emit('magnetThrow', { x: m.x, y: m.y });
     },

@@ -66,7 +66,7 @@ for (const id of readdirSync(root)) {
   const per = (k) => (totals[k] ?? 0);
   console.log(`${id}: ${minutes} min, ${games} games, avg ball ${(playSeconds / Math.max(1, balls)).toFixed(1)} s, best ${maxScore.toLocaleString('en-US')}`);
   console.log(`  escapes ${escapes}, stuck ${stuck}, launches ${per('launch')}, drains ${per('drain')}`);
-  const keys = ['bumper', 'sling', 'ramp', 'rampFail', 'orbit', 'drop', 'bankComplete', 'standup', 'lane', 'lanesComplete', 'spin', 'scoop', 'missionStart', 'missionComplete', 'lock', 'multiballStart', 'jackpot', 'kickback', 'ballSaved', 'combo', 'outlane', 'inlane', 'flipperHit'];
+  const keys = ['bumper', 'sling', 'ramp', 'rampFail', 'orbit', 'drop', 'bankComplete', 'standup', 'lane', 'lanesComplete', 'spin', 'scoop', 'missionStart', 'missionComplete', 'lock', 'multiballStart', 'jackpot', 'kickback', 'ballSaved', 'combo', 'outlane', 'inlane', 'flipperHit', 'whirl', 'magnetGrab'];
   console.log('  ' + keys.map((k) => `${k} ${per(k)}`).join(', '));
   const unreachable = ['bumper', 'ramp', 'orbit', 'drop', 'scoop', 'lane', 'spin'].filter((k) => per(k) === 0 && (k !== 'spin' || layout.spinners?.length));
   if (escapes || stuck > 2 || unreachable.length) {
